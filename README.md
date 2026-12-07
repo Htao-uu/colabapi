@@ -72,7 +72,7 @@ pipx install colabapi
 irm https://raw.githubusercontent.com/lil-limbo/colabapi/v0.2.3/scripts/install.ps1 | iex
 ```
 
-That finds Python 3.12+ (and offers to install it with winget if you have none), installs Python's `pipx` if needed, installs colabapi, fixes your `PATH`, and registers it with Windows. No administrator rights required. The URL is pinned to the released tag, so you can [read exactly what will run](https://github.com/lil-limbo/colabapi/blob/v0.2.3/scripts/install.ps1) before you run it. CI runs this script end to end, twice, on a real Windows runner on every push.
+That finds Python 3.12+ (and offers to install it with winget if you have none), installs Python's `pipx` if needed, installs colabapi, fixes your `PATH`, and registers it with Windows. No administrator rights required. The URL is pinned to the released tag, so you can [read exactly what will run](https://github.com/Nahom-digital/colabapi/blob/v0.2.3/scripts/install.ps1) before you run it. CI runs this script end to end, twice, on a real Windows runner on every push.
 
 **Or by hand** (PowerShell or CMD, identical):
 
