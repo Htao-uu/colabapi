@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ColabAPI Studio</title><link rel="stylesheet" href="/xterm.css"><link rel="stylesheet" href="/app.css"></head>
+<body>
+<header class="surface mx-5 mt-4 lg:mx-7 rounded-xl flex items-center justify-between gap-3 px-4 py-2.5">
+  <div class="flex items-center gap-3 min-w-0">
+    <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm"><span data-icon="cloud" class="icon !w-5 !h-5"></span></div>
+    <div class="leading-tight min-w-0"><div class="font-semibold tracking-tight">ColabAPI <span class="font-normal muted">Studio</span></div><div class="text-[11px] subtle truncate" data-t="Cloud compute manager"></div></div>
+    <span id="demo-badge" class="badge hidden text-amber-600" data-t="DEMO · sample data"></span>
+  </div>
+  <nav class="flex items-center gap-1">
+    <button id="keepalive" class="btn" title="Keep alive"><span class="icon" data-icon="activity"></span><span class="hidden xl:inline" data-t="Keep alive"></span><span id="keep-state" class="w-7 h-4 rounded-full bg-slate-300 relative inline-block"><span class="absolute top-0.5 left-0.5 rounded-full w-3 h-3 bg-white transition-transform"></span></span></button>
+    <button id="theme" class="icon-btn" aria-label="Switch theme"><span class="icon" data-icon="moon"></span></button>
+    <details class="relative"><summary class="btn"><span class="icon" data-icon="languages"></span><span id="locale-label" class="hidden xl:inline">简体中文</span><span class="icon !w-3" data-icon="chevron-down"></span></summary><div id="locale-menu" class="dropdown"></div></details>
+    <details class="relative"><summary class="btn"><span class="icon" data-icon="settings-2"></span><span class="hidden lg:inline" data-t="Tools"></span></summary><div class="dropdown"><button class="btn" data-action="runtimes"><span data-icon="cpu" class="icon"></span><span data-t="List runtimes"></span></button><button class="btn" data-action="sessions"><span data-icon="list" class="icon"></span><span data-t="List sessions"></span></button><button class="btn" data-action="doctor"><span data-icon="stethoscope" class="icon"></span><span data-t="Doctor"></span></button><button class="btn" data-action="service-status"><span data-icon="activity" class="icon"></span><span data-t="Service status"></span></button><button class="btn" data-action="service-install"><span data-icon="plus" class="icon"></span><span data-t="Install keep-alive service"></span></button><button class="btn" data-action="service-uninstall"><span data-icon="trash-2" class="icon"></span><span data-t="Uninstall service"></span></button><button class="btn" data-action="quit"><span data-icon="log-out" class="icon"></span><span data-t="Quit"></span></button></div></details>
+    <details class="relative ml-1"><summary class="btn"><span class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center"><span data-icon="user-round" class="icon"></span></span><span id="account" class="text-sm hidden lg:inline">...</span><span data-icon="chevron-down" class="icon !w-3"></span></summary><div class="dropdown min-w-48"><button class="btn" data-action="login"><span data-icon="log-in" class="icon"></span><span data-t="Sign in to Google"></span></button><button class="btn" data-action="logout"><span data-icon="log-out" class="icon"></span><span data-t="Sign out"></span></button></div></details>
+  </nav>
+</header>
+<main class="mx-5 lg:mx-7 mt-6 mb-6">
+  <div class="flex justify-between items-end gap-4 mb-4">
+    <div><div class="flex items-center gap-2"><span class="text-xs tracking-[.14em] font-semibold text-blue-500 uppercase" data-t="Overview"></span><span class="w-1 h-1 rounded-full bg-slate-400"></span><span class="text-xs muted" data-t="Realtime telemetry"></span></div><h1 class="text-[26px] font-semibold tracking-tight leading-tight" data-t="Resource overview"></h1></div>
+    <div class="flex items-center gap-2"><span class="badge" id="resource-context" data-t="No session selected."></span><button id="refresh" class="icon-btn subtle" data-title="Refresh"><span class="icon" data-icon="refresh-cw"></span></button></div>
+  </div>
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5" aria-label="Resources">
+    <article class="metric" data-metric="cpu"><div class="flex justify-between items-center gap-2"><span class="text-sm muted font-medium" data-t="CPU"></span><span class="icon text-blue-500" data-icon="cpu"></span></div><div class="flex items-baseline gap-1 mt-2"><span class="metric-number">—</span><span class="text-xs subtle">%</span></div><div class="metric-note" data-t="Awaiting telemetry"></div><svg class="spark" viewBox="0 0 200 42" preserveAspectRatio="none"></svg></article>
+    <article class="metric" data-metric="ram"><div class="flex justify-between items-center gap-2"><span data-t="RAM" class="text-sm muted font-medium"></span><span class="icon text-blue-500" data-icon="memory-stick"></span></div><div class="flex items-baseline gap-1 mt-2"><span class="metric-number">—</span><span class="text-xs subtle">%</span></div><div class="metric-note" data-t="Awaiting telemetry"></div><svg class="spark" viewBox="0 0 200 42" preserveAspectRatio="none"></svg></article>
+    <article class="metric" data-metric="gpu"><div class="flex justify-between items-center gap-2"><span data-t="GPU" class="text-sm muted font-medium"></span><span class="icon text-blue-500" data-icon="microchip"></span></div><div class="flex items-baseline gap-1 mt-2"><span class="metric-number">—</span><span class="text-xs subtle">%</span></div><div class="metric-note" data-t="Awaiting telemetry"></div><svg class="spark" viewBox="0 0 200 42" preserveAspectRatio="none"></svg></article>
+    <article class="metric" data-metric="vram"><div class="flex justify-between items-center gap-2"><span data-t="VRAM" class="text-sm muted font-medium"></span><span class="icon text-blue-500" data-icon="layers"></span></div><div class="flex items-baseline gap-1 mt-2"><span class="metric-number">—</span><span class="text-xs subtle">%</span></div><div class="metric-note" data-t="Awaiting telemetry"></div><svg class="spark" viewBox="0 0 200 42" preserveAspectRatio="none"></svg></article>
+  </section>
+  <div id="status-note" class="mt-2 text-xs subtle min-h-4"></div>
+  <section class="grid grid-cols-[minmax(250px,318px)_minmax(0,1fr)] gap-4 mt-4" style="min-height:max(415px,calc(100vh - 420px))">
+    <aside class="surface flex flex-col p-3.5">
+      <div class="flex justify-between items-center px-1 pb-3"><div><h2 class="font-semibold" data-t="Sessions"></h2><p id="session-count" class="text-xs muted mt-0.5"></p></div><button class="btn-primary !px-3" data-action="new"><span data-icon="plus" class="icon"></span><span data-t="New runtime"></span></button></div>
+      <div id="session-list" class="space-y-1.5 min-h-[104px]"></div>
+      <div id="selected-detail" class="mt-4 pt-3 border-t border-black/5 dark:border-white/5" hidden>
+        <div class="flex justify-between items-center pb-2 px-1"><span data-t="Selected session" class="text-xs font-semibold muted"></span><span id="selected-id" class="text-xs muted truncate"></span></div>
+        <div class="toolbar">
+          <button class="icon-btn" data-session-action="shell" data-title="Open shell"><span data-icon="terminal" class="icon"></span></button>
+          <button class="icon-btn" data-session-action="status" data-title="Status"><span data-icon="info" class="icon"></span></button>
+          <button class="icon-btn" data-session-action="monitor" data-title="Resource monitor"><span data-icon="chart-line" class="icon"></span></button>
+          <button class="icon-btn" data-session-action="repl" data-title="Python REPL"><span data-icon="code" class="icon"></span></button>
+          <button class="icon-btn text-red-500" data-session-action="stop" data-title="Release runtime"><span data-icon="square" class="icon"></span></button>
+          <button class="icon-btn text-red-500" data-session-action="delete" data-title="Delete expired entry"><span data-icon="trash-2" class="icon"></span></button>
+        </div>
+        <button class="btn w-full justify-start mt-2" data-session-action="shell"><span data-icon="terminal" class="icon"></span><span data-t="Open shell"></span><span class="ml-auto subtle text-xs">↵</span></button>
+      </div>
+      <div class="mt-auto pt-5 px-1 flex items-center justify-between gap-2"><span class="text-[11px] subtle">COLABAPI STUDIO</span><span class="badge" data-t="Local only"></span></div>
+    </aside>
+    <div class="terminal-wrap">
+      <div class="terminal-header"><div class="flex items-center gap-3 min-w-0"><div class="flex gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-[#FF5F57]"></span><span class="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]"></span><span class="h-2.5 w-2.5 rounded-full bg-[#28C840]"></span></div><span class="icon text-slate-400" data-icon="terminal"></span><span id="terminal-title" class="text-sm text-slate-100 font-medium truncate" data-t="Terminal"></span></div><div class="flex gap-1"><button id="clear" class="btn text-xs"><span data-icon="eraser" class="icon"></span><span data-t="Clear"></span></button><button id="disconnect" class="btn text-xs" disabled><span data-icon="unplug" class="icon"></span><span data-t="Disconnect"></span></button></div></div>
+      <div id="term-scroll"><div id="terminal"></div></div>
+      <footer class="px-4 py-2.5 border-t border-white/5 flex justify-between gap-2"><span id="term-status" class="term-status" data-t="Ready"></span><span class="term-status">UTF-8 &nbsp; • &nbsp; xterm-256color</span></footer>
+    </div>
+  </section>
+</main>
+<dialog id="confirm-dialog"><h2 class="font-semibold text-lg" data-t="Confirm"></h2><p id="confirm-text" class="muted mt-2 mb-5 text-sm whitespace-pre-line"></p><form method="dialog" class="flex justify-end gap-2"><button value="cancel" class="btn" data-t="Cancel"></button><button value="ok" class="btn-primary" data-t="Continue"></button></form></dialog>
+<div id="toast" class="fixed bottom-5 right-5 z-40 max-w-md surface p-3 text-sm" hidden></div>
+<script src="/xterm.js"></script><script src="/fit.js"></script><script src="/icons.js"></script><script src="/app.js"></script>
+</body></html>

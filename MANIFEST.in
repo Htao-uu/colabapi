@@ -1,0 +1,9 @@
+include LICENSE README.md README.upstream.md CHANGELOG.md TEST-REPORT.md GITHUB-PUBLISH.md .gitignore
+recursive-include docs *.md *.json *.svg *.png
+recursive-include tests *.py
+recursive-include colabapi/assets *
+recursive-include colabapi/locales *.json
+recursive-include colabapi/web *
+include frontend/package.json frontend/package-lock.json frontend/tailwind.config.js frontend/input.css frontend/vendor.py
+recursive-include frontend/licenses *
+prune frontend/node_modules

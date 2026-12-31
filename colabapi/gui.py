@@ -32,6 +32,8 @@ to explain (see cli.py).
 
 from __future__ import annotations
 
+from .i18n import tr, languages, current_language, set_language, translate_note
+
 import os
 import subprocess
 import time
@@ -58,11 +60,11 @@ def _import_tk():
 # --------------------------------------------------------------------------- #
 # palette / metrics -- one place, so the window stays coherent
 # --------------------------------------------------------------------------- #
-BG = "#ffffff"
-FG = "#111111"
-MUTED = "#6b6b6b"
+BG = "#f1f5f9"
+FG = "#15253d"
+MUTED = "#52647b"
 
-FONT = "Segoe UI" if IS_WINDOWS else "DejaVu Sans"
+FONT = "Microsoft YaHei UI" if IS_WINDOWS else "Noto Sans CJK SC"
 
 # How often the session list is re-read from disk. It only changes when the user
 # runs or stops something, so a slow poll is plenty -- and it costs one small
@@ -106,10 +108,10 @@ def _time_left(session) -> str:
         return "—"
     rem = timing.remaining(session.started_at, session.max_lifetime_hours)
     if rem is None:
-        return f"up {timing.human_duration(time.time() - session.started_at)}"
+        return tr('up {0}', timing.human_duration(time.time() - session.started_at))
     if rem <= 0:
-        return "past limit"
-    return f"~{timing.human_duration(rem)} left"
+        return tr('past limit')
+    return tr('~{0} left', timing.human_duration(rem))
 
 
 def _open_stats_stream(session: str):
@@ -139,10 +141,11 @@ class App:
             # No $DISPLAY (headless box, ssh without -X): config, not a bug.
             raise TkUnavailable(f"no display available ({exc})") from exc
 
-        self.root.title("colabapi")
+        self.root.title(tr('ColabAPI · Cloud Compute Manager'))
         self.root.configure(bg=BG)
         self.root.minsize(900, 640)
-        self.root.geometry("1080x760")
+        self.root.geometry("1140x780")
+        self._style()
 
         # What the terminal is wired to: a HardenedConsole, a LocalCommand, or
         # nothing. Exactly one, ever.
@@ -152,6 +155,7 @@ class App:
         self._rows: list = []
         self._dead: set = set()          # session names whose runtime is gone
         self._closing = False
+        self.language_restart = False
         self._samples: Queue = Queue()
         self._events: Queue = Queue()
 
@@ -175,6 +179,25 @@ class App:
         self._greet()
 
     # -- construction --------------------------------------------------------
+    def _style(self) -> None:
+        """Use a consistent, high-contrast visual style without changing controls."""
+        style = self.ttk.Style(self.root)
+        if "clam" in style.theme_names():
+            style.theme_use("clam")
+        self.root.option_add("*Font", (FONT, 10))
+        style.configure("TButton", font=(FONT, 10), padding=(10, 7),
+                        foreground=FG, background="#ffffff", bordercolor="#cbd5e1")
+        style.map("TButton", background=[("disabled", "#e2e8f0"), ("pressed", "#cbd5e1"), ("active", "#dbeafe")],
+                  foreground=[("disabled", "#94a3b8")])
+        style.configure("Accent.TButton", background="#2563eb", foreground="#ffffff", bordercolor="#2563eb")
+        style.map("Accent.TButton", background=[("pressed", "#1d4ed8"), ("active", "#3b82f6")])
+        style.configure("TCheckbutton", font=(FONT, 10), background=BG, foreground=FG)
+        style.map("TCheckbutton", background=[("active", BG)])
+        style.configure("Treeview", font=(FONT, 10), rowheight=32, background="#ffffff",
+                        fieldbackground="#ffffff", foreground=FG, bordercolor="#cbd5e1")
+        style.configure("Treeview.Heading", font=(FONT, 9, "bold"), background="#e2e8f0", foreground=FG)
+        style.map("Treeview", background=[("selected", "#dbeafe")], foreground=[("selected", "#1e3a8a")])
+
     def _build(self) -> None:
         tk, ttk = self.tk, self.ttk
         root = self.root
@@ -189,7 +212,7 @@ class App:
             lab = tk.Label(header, image=self._logo, bg=BG)
             lab.image = self._logo
             lab.pack(side="left", padx=(0, 10))
-        tk.Label(header, text="colabapi", bg=BG, fg=FG,
+        tk.Label(header, text=tr('ColabAPI  Cloud Compute Manager'), bg=BG, fg=FG,
                  font=(FONT, 17, "bold")).pack(side="left")
 
         self.account = tk.StringVar()
@@ -202,7 +225,7 @@ class App:
         # terminal (or one that died) is reflected here within seconds.
         self.keepalive_var = tk.BooleanVar(value=False)
         self.keepalive_btn = ttk.Checkbutton(
-            header, text="Keep alive", variable=self.keepalive_var,
+            header, text=tr('Keep alive'), variable=self.keepalive_var,
             command=self._toggle_keepalive)
         self.keepalive_btn.pack(side="right", padx=(0, 16))
         self._sync_keepalive()
@@ -211,7 +234,7 @@ class App:
         self.graphs = gauges.Graphs(root, bg=BG)
         self.graphs.pack(fill="x", padx=18)
 
-        self.graph_note = tk.StringVar(value="No session selected.")
+        self.graph_note = tk.StringVar(value=tr('No session selected.'))
         tk.Label(root, textvariable=self.graph_note, bg=BG, fg=MUTED,
                  font=(FONT, 8)).pack(anchor="w", padx=18, pady=(4, 10))
 
@@ -225,16 +248,16 @@ class App:
 
         bar = tk.Frame(left, bg=BG)
         bar.pack(fill="x")
-        tk.Label(bar, text="Sessions", bg=BG, fg=FG,
+        tk.Label(bar, text=tr('Sessions'), bg=BG, fg=FG,
                  font=(FONT, 10, "bold")).pack(side="left")
-        ttk.Button(bar, text="Refresh", width=8,
+        ttk.Button(bar, text=tr('Refresh'), width=8,
                    command=self.refresh).pack(side="right")
 
         self.tree = ttk.Treeview(left, columns=("runtime", "left"),
                                  show="tree headings", selectmode="browse", height=8)
-        self.tree.heading("#0", text="Name")
-        self.tree.heading("runtime", text="Runtime")
-        self.tree.heading("left", text="Time left")
+        self.tree.heading("#0", text=tr('Name'))
+        self.tree.heading("runtime", text=tr('Runtime'))
+        self.tree.heading("left", text=tr('Time left'))
         self.tree.column("#0", width=130, anchor="w")
         self.tree.column("runtime", width=70, anchor="w")
         self.tree.column("left", width=110, anchor="w")
@@ -265,7 +288,10 @@ class App:
             ("Sign out", self.logout),
         ]
         for i, (label, cmd) in enumerate(specs):
-            b = ttk.Button(actions, text=label, command=cmd)
+            labels = {"New runtime": tr('New runtime'), "Shell": tr('Open shell'), "Stop": tr('Release runtime'),
+                      "Monitor": tr('Resource monitor'), "Delete": tr('Delete expired entry'), "Sign in": tr('Sign in to Google'), "Sign out": tr('Sign out')}
+            b = ttk.Button(actions, text=labels[label], command=cmd,
+                           style="Accent.TButton" if label == "New runtime" else "TButton")
             b.grid(row=i // 2, column=i % 2, sticky="ew",
                    padx=(0 if i % 2 == 0 else 4, 0), pady=2)
             self.buttons[label] = b
@@ -275,13 +301,13 @@ class App:
 
         tbar = tk.Frame(right, bg=BG)
         tbar.pack(fill="x")
-        self.term_title = tk.StringVar(value="Terminal")
+        self.term_title = tk.StringVar(value=tr('Terminal'))
         tk.Label(tbar, textvariable=self.term_title, bg=BG, fg=FG,
                  font=(FONT, 10, "bold")).pack(side="left")
-        self.detach_btn = ttk.Button(tbar, text="Disconnect", width=13,
+        self.detach_btn = ttk.Button(tbar, text=tr('Disconnect'), width=13,
                                      command=self.detach, state="disabled")
         self.detach_btn.pack(side="right")
-        ttk.Button(tbar, text="Clear", width=7,
+        ttk.Button(tbar, text=tr('Clear'), width=7,
                    command=lambda: self.term.reset()).pack(side="right", padx=(0, 6))
 
         from . import termview
@@ -317,41 +343,63 @@ class App:
         bar = tk.Menu(self.root)
 
         session = tk.Menu(bar, tearoff=0)
-        session.add_command(label="New runtime…", accelerator="Ctrl+N",
+        session.add_command(label=tr('New runtime…'), accelerator="Ctrl+N",
                             command=self.new_runtime)
-        session.add_command(label="Open shell", accelerator="Ctrl+S", command=self.shell)
-        session.add_command(label="Monitor", accelerator="Ctrl+M", command=self.monitor)
-        session.add_command(label="Python REPL", command=self.repl)
+        session.add_command(label=tr('Open shell'), accelerator="Ctrl+S", command=self.shell)
+        session.add_command(label=tr('Monitor'), accelerator="Ctrl+M", command=self.monitor)
+        session.add_command(label=tr('Python REPL'), command=self.repl)
         session.add_separator()
-        session.add_command(label="Stop session…", accelerator="Ctrl+K", command=self.stop)
-        session.add_command(label="Refresh", accelerator="F5", command=self.refresh)
+        session.add_command(label=tr('Stop session…'), accelerator="Ctrl+K", command=self.stop)
+        session.add_command(label=tr('Refresh'), accelerator="F5", command=self.refresh)
         session.add_separator()
-        session.add_command(label="Quit", command=self.quit)
-        bar.add_cascade(label="Session", menu=session)
+        session.add_command(label=tr('Quit'), command=self.quit)
+        bar.add_cascade(label=tr('Session'), menu=session)
 
         account = tk.Menu(bar, tearoff=0)
-        account.add_command(label="Sign in to Google", accelerator="Ctrl+L",
+        account.add_command(label=tr('Sign in to Google'), accelerator="Ctrl+L",
                             command=self.login)
-        account.add_command(label="Sign out", command=self.logout)
-        bar.add_cascade(label="Account", menu=account)
+        account.add_command(label=tr('Sign out'), command=self.logout)
+        bar.add_cascade(label=tr('Account'), menu=account)
 
         tools = tk.Menu(bar, tearoff=0)
-        tools.add_command(label="Status", command=self.status_cmd)
-        tools.add_command(label="List sessions", command=lambda: self.run_cli(["sessions"], "sessions"))
-        tools.add_command(label="List runtimes", command=lambda: self.run_cli(["runtimes"], "runtimes"))
-        tools.add_command(label="Doctor", command=lambda: self.run_cli(["doctor"], "doctor"))
+        tools.add_command(label=tr('Status'), command=self.status_cmd)
+        tools.add_command(label=tr('List sessions'), command=lambda: self.run_cli(["sessions"], tr('sessions')))
+        tools.add_command(label=tr('List runtimes'), command=lambda: self.run_cli(["runtimes"], tr('runtimes')))
+        tools.add_command(label=tr('Doctor'), command=lambda: self.run_cli(["doctor"], tr('doctor')))
         tools.add_separator()
         svc = tk.Menu(tools, tearoff=0)
-        svc.add_command(label="Install keep-alive service",
-                        command=lambda: self.run_cli(["service", "install"], "service install"))
-        svc.add_command(label="Service status",
-                        command=lambda: self.run_cli(["service", "status"], "service status"))
-        svc.add_command(label="Uninstall service",
-                        command=lambda: self.run_cli(["service", "uninstall"], "service uninstall"))
-        tools.add_cascade(label="Keep-alive service", menu=svc)
-        bar.add_cascade(label="Tools", menu=tools)
+        svc.add_command(label=tr('Install keep-alive service'),
+                        command=lambda: self.run_cli(["service", "install"], tr('service install')))
+        svc.add_command(label=tr('Service status'),
+                        command=lambda: self.run_cli(["service", "status"], tr('service status')))
+        svc.add_command(label=tr('Uninstall service'),
+                        command=lambda: self.run_cli(["service", "uninstall"], tr('service uninstall')))
+        tools.add_cascade(label=tr('Keep-alive service'), menu=svc)
+        bar.add_cascade(label=tr('Tools'), menu=tools)
 
+        language = tk.Menu(bar, tearoff=0)
+        for code, name in languages().items():
+            language.add_command(label=("✓ " if current_language() == code else "") + name,
+                                 command=lambda c=code: self._switch_language(c))
+        bar.add_cascade(label=tr("Language / 语言"), menu=language)
         self.root.config(menu=bar)
+
+    def _switch_language(self, code: str) -> None:
+        if code == current_language():
+            return
+        if self.attached is not None and not self.messagebox.askyesno(
+            tr("Change language"),
+            tr("Changing language reopens the window and disconnects its terminal or local command. The remote runtime is not released. Continue?"),
+            parent=self.root):
+            return
+        try:
+            set_language(code)
+        except (OSError, ValueError) as exc:
+            self.messagebox.showerror(tr("Change language"), tr("Could not save language: {0}", exc), parent=self.root)
+            return
+        self.language_restart = True
+        self.quit()
+
 
     # -- keep-alive toggle -----------------------------------------------------
     def _toggle_keepalive(self) -> None:
@@ -360,12 +408,12 @@ class App:
         try:
             if self.keepalive_var.get():
                 pid = daemonctl.start()
-                self.say(f"Keep-alive on: supervising every session in the background (pid {pid}).")
+                self.say(tr('Keep-alive on: supervising every session in the background (pid {0}).', pid))
             else:
                 daemonctl.stop()
-                self.say("Keep-alive off. Runtimes can idle out without it.")
+                self.say(tr('Keep-alive off. Runtimes can idle out without it.'))
         except Exception as exc:  # noqa: BLE001 -- a failed toggle must not kill the window
-            self.say(f"Keep-alive toggle failed: {exc}")
+            self.say(tr('Keep-alive toggle failed: {0}', exc))
         self._sync_keepalive()
 
     def _sync_keepalive(self) -> None:
@@ -396,7 +444,7 @@ class App:
         self._dead &= set(names)
         for s in rows:
             dead = s.name in self._dead
-            values = (s.runtime, "expired" if dead else _time_left(s))
+            values = (s.runtime, tr('expired') if dead else _time_left(s))
             tags = ("dead",) if dead else ()
             if s.name in existing:
                 self.tree.item(s.name, values=values, tags=tags)
@@ -410,7 +458,7 @@ class App:
             self.selected = None
         if self.selected is None and names:
             self.selected = names[0]
-            self.graph_note.set(f"Reading {self.selected}…")
+            self.graph_note.set(tr('Reading {0}…', self.selected))
         if self.selected:
             self.tree.selection_set(self.selected)
 
@@ -418,14 +466,13 @@ class App:
         if self.selected is None:
             self.graphs.update_from(None)
             self.graph_note.set(
-                "No runtime yet. Use New runtime (Ctrl+N) to allocate one."
+                tr('No runtime yet. Use New runtime (Ctrl+N) to allocate one.')
                 if _signed_in() else
-                "Not signed in. Use Sign in (Ctrl+L) — Google's own browser flow.")
+                tr("Not signed in. Use Sign in (Ctrl+L) — Google's own browser flow."))
 
         n = len(names)
         self.account.set(
-            f"{'Signed in to Google' if _signed_in() else 'Not signed in'}   ·   "
-            f"{n} active session{'' if n == 1 else 's'}")
+            tr('{0}   ·   {1} session(s)', tr('Signed in to Google') if _signed_in() else tr('Not signed in'), n))
         self._arm()
 
     def _arm(self) -> None:
@@ -446,7 +493,7 @@ class App:
             return
         self.selected = name
         self.graphs.update_from(None)
-        self.graph_note.set(f"Reading {name}…" if name else "No session selected.")
+        self.graph_note.set(tr('Reading {0}…', name) if name else tr('No session selected.'))
         self.sampler.watch(name)
         self._arm()
 
@@ -459,9 +506,9 @@ class App:
         if self.selected:
             return self.selected
         if not self._rows:
-            self.say("No sessions yet — use New runtime (Ctrl+N) to allocate one.")
+            self.say(tr('No sessions yet — use New runtime (Ctrl+N) to allocate one.'))
         else:
-            self.say("Select a session in the list first.")
+            self.say(tr('Select a session in the list first.'))
             self.tree.focus_set()
         return None
 
@@ -524,8 +571,7 @@ class App:
         self._dead = dead
         self.refresh()
         if self.selected in dead:
-            self.graph_note.set(f"{self.selected}: expired - the runtime is gone. "
-                                "Use Delete to remove it.")
+            self.graph_note.set(tr('{0}: expired - the runtime is gone. Use Delete to remove it.', self.selected))
 
     def _paint_sample(self, stats: Optional[dict], reason: str) -> None:
         if self._closing:
@@ -537,7 +583,7 @@ class App:
             s = next((x for x in self._rows if x.name == self.selected), None)
             line = (timing.session_line(s.started_at, s.max_lifetime_hours)
                     if s and s.started_at else "")
-            self.graph_note.set(f"{self.selected} · live from inside the runtime"
+            self.graph_note.set(tr('{0} · live from inside the runtime', self.selected)
                                 + (f" · {line}" if line else ""))
         elif reason:
             self.graph_note.set(f"{self.selected}: {reason}")
@@ -552,7 +598,7 @@ class App:
         self.term_title.set(title)
         self.detach_btn.configure(
             state="normal",
-            text="Disconnect" if kind == "shell" else "Stop command")
+            text=tr('Disconnect') if kind == "shell" else tr('Stop command'))
         self.term.text.focus_set()
         cols, rows = self.term.size()
         obj.resize(cols, rows)
@@ -568,8 +614,8 @@ class App:
         self.attached = None
         self.attached_kind = ""
         self.term.set_handlers(None)
-        self.term_title.set("Terminal")
-        self.detach_btn.configure(state="disabled", text="Disconnect")
+        self.term_title.set(tr('Terminal'))
+        self.detach_btn.configure(state="disabled", text=tr('Disconnect'))
 
     def run_cli(self, args: list, title: str) -> None:
         """Run `colabapi <args>` on a pty, inside the window.
@@ -590,8 +636,8 @@ class App:
             # UI work is not, so it is posted rather than performed here (same
             # rule as _on_sample).
             self.term.feed(
-                f"\r\n\x1b[36m[colabapi]\x1b[0m {title} finished"
-                + (f" (exit {code})" if code not in (0, -1) else "") + "\r\n")
+                tr('\r\n\x1b[36m[colabapi]\x1b[0m {0} finished', title)
+                + (tr(' (exit {0})', code) if code not in (0, -1) else "") + "\r\n")
             self._events.put("command_finished")
 
         proc = localpty.LocalCommand(localpty.cli_argv() + args, self.term.feed,
@@ -599,9 +645,9 @@ class App:
         try:
             proc.start()
         except OSError as exc:
-            self.say(f"Could not run colabapi {' '.join(args)}: {exc}")
+            self.say(tr('Could not run colabapi {0}: {1}', ' '.join(args), exc))
             return
-        self._attach(proc, f"colabapi {' '.join(args)}", "command")
+        self._attach(proc, title, "command")
 
     def _command_finished(self) -> None:
         if self.attached_kind != "command":
@@ -620,29 +666,27 @@ class App:
             flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
             subprocess.Popen(["cmd.exe", "/k"] + localpty.cli_argv() + args,
                              creationflags=flags)
-            self.say("Windows has no pty, so this opened in a console window.")
+            self.say(tr('Windows has no pty, so this opened in a console window.'))
         except OSError as exc:
-            self.say(f"Could not run: {exc}")
+            self.say(tr('Could not run: {0}', exc))
 
     # -- actions -------------------------------------------------------------
     def login(self) -> None:
-        self.run_cli(["login"], "sign-in")
-        self.say("Signing in — Google opens a browser. Answer any prompt below.")
+        self.run_cli(["login"], tr('sign-in'))
+        self.say(tr('Signing in — Google opens a browser. Answer any prompt below.'))
 
     def logout(self) -> None:
         if not self.messagebox.askyesno(
-                "Sign out",
-                "Sign out of Google and forget every session?\n\n"
-                "Runtimes already allocated keep running on Colab's side until "
-                "Colab's own timers end them.",
+                tr('Sign out'),
+                tr("Sign out of Google and forget every session?\n\nRuntimes already allocated keep running on Colab's side until Colab's own timers end them."),
                 parent=self.root):
             return
         self.detach()
-        self.run_cli(["logout"], "sign-out")
+        self.run_cli(["logout"], tr('sign-out'))
 
     def new_runtime(self) -> None:
-        self.run_cli(["run"], "run")
-        self.say("Choose a runtime and name it in the terminal below.")
+        self.run_cli(["run"], tr('run'))
+        self.say(tr('Choose a runtime and name it in the terminal below.'))
 
     def shell(self) -> None:
         name = self._need()
@@ -651,42 +695,41 @@ class App:
         from . import terminal
 
         console = terminal.HardenedConsole(
-            name, sink=self.term.feed, note=self.term.write_note,
+            name, sink=self.term.feed, note=lambda m: self.term.write_note(translate_note(m)),
             size_fn=self.term.size, persist=True)
-        self._attach(console, f"Shell · {name}", "shell")
+        self._attach(console, tr('Shell · {0}', name), "shell")
         console.start()
-        self.say(f"Connected to {name}. Your work survives a drop (it runs in tmux).")
+        self.say(tr('Connected to {0}. Your work survives a drop (it runs in tmux).', name))
 
     def repl(self) -> None:
         name = self._need()
         if name:
-            self.run_cli(["repl", name], f"repl {name}")
+            self.run_cli(["repl", name], tr('repl {0}', name))
 
     def status_cmd(self) -> None:
         name = self._need()
         if name:
-            self.run_cli(["status", name], f"status {name}")
+            self.run_cli(["status", name], tr('status {0}', name))
 
     def monitor(self) -> None:
         name = self._need()
         if not name:
             return
-        self.run_cli(["monitor", name], f"monitor {name}")
-        self.say("The graphs above show the same numbers, live.")
+        self.run_cli(["monitor", name], tr('monitor {0}', name))
+        self.say(tr('The graphs above show the same numbers, live.'))
 
     def stop(self) -> None:
         name = self._need()
         if not name:
             return
         if not self.messagebox.askyesno(
-                "Stop session",
-                f"Stop '{name}' and release the runtime?\n\n"
-                "The GPU goes back to Colab and anything running on it ends.",
+                tr('Stop session'),
+                tr("Stop '{0}' and release the runtime?\n\nThe GPU goes back to Colab and anything running on it ends.", name),
                 parent=self.root):
             return
         if self.attached_kind == "shell":
             self.detach()          # never leave a shell attached to a dead VM
-        self.run_cli(["stop", name], f"stop {name}")
+        self.run_cli(["stop", name], tr('stop {0}', name))
 
     def delete(self) -> None:
         """Remove an expired session's stale entry. `stop` under the hood."""
@@ -694,12 +737,12 @@ class App:
         if not name:
             return
         if name not in self._dead:
-            self.say("Delete is for expired sessions; use Stop for a live one.")
+            self.say(tr('Delete is for expired sessions; use Stop for a live one.'))
             return
         if self.attached_kind == "shell":
             self.detach()
-        self.run_cli(["stop", name], f"delete {name}")
-        self.say(f"Removing the expired session '{name}'.")
+        self.run_cli(["stop", name], tr('delete {0}', name))
+        self.say(tr("Removing the expired session '{0}'.", name))
 
     # -- misc ----------------------------------------------------------------
     def say(self, message: str) -> None:
@@ -707,11 +750,7 @@ class App:
 
     def _greet(self) -> None:
         self.term.feed(
-            "\x1b[36mcolabapi\x1b[0m — everything runs in this window.\r\n\r\n"
-            "  \x1b[1mNew runtime\x1b[0m  allocate a Colab GPU        (Ctrl+N)\r\n"
-            "  \x1b[1mShell\x1b[0m        a terminal on the selected session (Ctrl+S)\r\n"
-            "  \x1b[1mStop\x1b[0m         release the runtime         (Ctrl+K)\r\n\r\n"
-            "Select a session on the left; the graphs above follow it.\r\n")
+            tr('\x1b[36mcolabapi\x1b[0m — everything runs in this window.\r\n\r\n  \x1b[1mNew runtime\x1b[0m  allocate a Colab GPU        (Ctrl+N)\r\n  \x1b[1mShell\x1b[0m        a terminal on the selected session (Ctrl+S)\r\n  \x1b[1mStop\x1b[0m         release the runtime         (Ctrl+K)\r\n\r\nSelect a session on the left; the graphs above follow it.\r\n'))
 
     def quit(self) -> None:
         self._closing = True
@@ -738,4 +777,8 @@ def run() -> int:
         raise TkUnavailable(
             "the embedded terminal needs `pyte` — install it with: pip install pyte"
         ) from exc
-    return App(tk, ttk, messagebox).run()
+    while True:
+        app = App(tk, ttk, messagebox)
+        code = app.run()
+        if not app.language_restart:
+            return code

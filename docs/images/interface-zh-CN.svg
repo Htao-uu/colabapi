@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="780" viewBox="0 0 1140 780">
+<defs><filter id="shadow"><feDropShadow dx="0" dy="5" stdDeviation="9" flood-opacity=".10"/></filter></defs>
+<rect x="0" y="0" width="1140" height="780" rx="0" fill="#e4eaf3" stroke="none"/>
+<rect x="12" y="12" width="1116" height="756" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="12" y="12" width="1116" height="34" rx="10" fill="#fff" stroke="#cbd5e1"/>
+<text x="28" y="34" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#15253d" text-anchor="start">ColabAPI · 云端计算管理器</text>
+<circle cx="1060" cy="29" r="5" fill="#94a3b8"/>
+<circle cx="1080" cy="29" r="5" fill="#94a3b8"/>
+<circle cx="1100" cy="29" r="5" fill="#ef4444"/>
+<text x="29" y="65" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">实例</text>
+<text x="91" y="65" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">账户</text>
+<text x="153" y="65" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">工具</text>
+<text x="214" y="65" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">语言 / Language</text>
+<rect x="30" y="85" width="38" height="38" rx="10" fill="#2563eb" stroke="none"/>
+<text x="49" y="111" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="25" font-weight="700" fill="white" text-anchor="middle">C</text>
+<text x="80" y="112" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="24" font-weight="700" fill="#15253d" text-anchor="start">ColabAPI  云端计算管理器</text>
+<rect x="805" y="91" width="16" height="16" rx="3" fill="white" stroke="#94a3b8"/>
+<text x="831" y="104" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">会话保活</text>
+<text x="1106" y="104" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#52647b" text-anchor="end">未登录 · 0 个实例</text>
+<rect x="30" y="135" width="262" height="92" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="42" y="155" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#52647b" text-anchor="start">CPU 使用率</text>
+<text x="42" y="186" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" font-weight="700" fill="#94a3b8" text-anchor="start">—</text>
+<path d="M42 213 H280" stroke="#e2e8f0"/>
+<rect x="303" y="135" width="262" height="92" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="315" y="155" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#52647b" text-anchor="start">内存</text>
+<text x="315" y="186" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" font-weight="700" fill="#94a3b8" text-anchor="start">—</text>
+<path d="M315 213 H553" stroke="#e2e8f0"/>
+<rect x="576" y="135" width="262" height="92" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="588" y="155" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#52647b" text-anchor="start">GPU 使用率</text>
+<text x="588" y="186" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" font-weight="700" fill="#94a3b8" text-anchor="start">—</text>
+<path d="M588 213 H826" stroke="#e2e8f0"/>
+<rect x="849" y="135" width="262" height="92" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="861" y="155" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#52647b" text-anchor="start">显存</text>
+<text x="861" y="186" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" font-weight="700" fill="#94a3b8" text-anchor="start">—</text>
+<path d="M861 213 H1099" stroke="#e2e8f0"/>
+<text x="31" y="247" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#52647b" text-anchor="start">尚未登录，请点击「登录 Google」（Ctrl+L），在浏览器中授权。</text>
+<text x="31" y="280" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="16" font-weight="700" fill="#15253d" text-anchor="start">运行实例</text>
+<rect x="277" y="259" width="80" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="317" y="278" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#15253d" text-anchor="middle">刷新</text>
+<rect x="30" y="296" width="328" height="326" rx="6" fill="white" stroke="#cbd5e1"/>
+<rect x="31" y="297" width="326" height="29" rx="4" fill="#e2e8f0" stroke="none"/>
+<text x="43" y="316" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#15253d" text-anchor="start">名称</text>
+<text x="170" y="316" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#15253d" text-anchor="start">类型</text>
+<text x="251" y="316" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#15253d" text-anchor="start">预计剩余</text>
+<rect x="30" y="630" width="160" height="28" rx="5" fill="#2563eb" stroke="#cbd5e1"/>
+<text x="110" y="648" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">新建实例</text>
+<rect x="196" y="630" width="160" height="28" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="276" y="648" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">打开终端</text>
+<rect x="30" y="661" width="160" height="28" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="110" y="679" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">释放实例</text>
+<rect x="196" y="661" width="160" height="28" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="276" y="679" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">资源监控</text>
+<rect x="30" y="692" width="160" height="28" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="110" y="710" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">删除失效记录</text>
+<rect x="196" y="692" width="160" height="28" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="276" y="710" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#15253d" text-anchor="middle">登录 Google</text>
+<rect x="30" y="723" width="160" height="28" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="110" y="741" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#15253d" text-anchor="middle">退出登录</text>
+<text x="378" y="280" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="16" font-weight="700" fill="#15253d" text-anchor="start">终端</text>
+<rect x="903" y="259" width="85" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="945" y="278" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#15253d" text-anchor="middle">清屏</text>
+<rect x="995" y="259" width="112" height="29" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="1051" y="278" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">断开连接</text>
+<rect x="377" y="296" width="731" height="435" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="395" y="321" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="700" fill="#0891b2" text-anchor="start">colabapi</text>
+<text x="466" y="321" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="400" fill="#15253d" text-anchor="start">· 所有操作均可在此窗口完成。</text>
+<text x="400" y="369" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#15253d" text-anchor="start">新建实例</text>
+<text x="570" y="369" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="400" fill="#15253d" text-anchor="start">申请 Colab 云端算力</text>
+<text x="1065" y="369" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#52647b" text-anchor="end">Ctrl+N</text>
+<text x="400" y="402" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#15253d" text-anchor="start">打开终端</text>
+<text x="570" y="402" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="400" fill="#15253d" text-anchor="start">操作选中的云端实例</text>
+<text x="1065" y="402" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#52647b" text-anchor="end">Ctrl+S</text>
+<text x="400" y="435" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#15253d" text-anchor="start">释放实例</text>
+<text x="570" y="435" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="400" fill="#15253d" text-anchor="start">结束实例并释放资源</text>
+<text x="1065" y="435" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#52647b" text-anchor="end">Ctrl+K</text>
+<text x="395" y="480" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="400" fill="#52647b" text-anchor="start">选择左侧实例，上方图表将显示它的实时资源使用情况。</text>
+<text x="1107" y="755" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="10" font-weight="400" fill="#52647b" text-anchor="end">界面设计预览 · 非实机截图</text>
+</svg>

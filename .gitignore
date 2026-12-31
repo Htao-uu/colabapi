@@ -1,29 +1,18 @@
-# Python
 __pycache__/
 *.py[cod]
-*.egg-info/
-*.egg
-build/
-dist/
-.eggs/
 .venv/
 venv/
-env/
-
-# Local state / secrets (never commit runtime tokens or session data)
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+*.whl
+.env
+.env.*
 *.log
-.colabapi/
-colabapi/_local/
-
-# OS
+token.json
+sessions.json
+*oauth*config*.json
 .DS_Store
-Thumbs.db
-
-# Editors
-.idea/
-.vscode/
-*.swp
-
-# Downloaded binaries
-bin/cloudflared
-bin/ngrok
+node_modules/
+studio-browsers/

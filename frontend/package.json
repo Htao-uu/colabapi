@@ -1,0 +1,1 @@
+{"private":true,"name":"colabapi-studio-ui","version":"0.1.0","scripts":{"build":"tailwindcss -i input.css -o ../colabapi/web/app.css --minify"},"devDependencies":{"tailwindcss":"3.4.17","@xterm/xterm":"5.5.0","@xterm/addon-fit":"0.10.0","lucide-static":"0.468.0"}}
