@@ -1,4 +1,7 @@
 {
   "name": "English",
-  "messages": {}
+  "messages": {
+    "Previous page": "Previous page",
+    "Next page": "Next page"
+  }
 }

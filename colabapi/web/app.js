@@ -3,7 +3,8 @@ const $=(s,p=document)=>p.querySelector(s);
 const $$=(s,p=document)=>Array.from(p.querySelectorAll(s));
 const token=location.hash.slice(1);
 let lang="zh-CN", messages={}, state=null, generation=-1, seq=0, hydrated=false, currentTheme="light";
-let busy=false, inputChain=Promise.resolve(), lastRows="", lastLocale="";
+let busy=false, inputChain=Promise.resolve(), lastRows="", lastLocale="", sessionPage=0;
+const SESSION_PAGE_SIZE=2;
 const tr=(k,...args)=>(messages[k]||k).replace(/\{(\d+)\}/g,(_,n)=>String(args[Number(n)]??""));
 function icon(el,name){if(el && window.ICONS[name])el.innerHTML=window.ICONS[name]}
 function paintIcons(){ $$("[data-icon]").forEach(e=>icon(e,e.dataset.icon)) }
@@ -27,19 +28,19 @@ async function confirmAction(text){
 let term,fit;
 function welcome(){
   if(!term)return;
-  term.writeln("\x1b[38;2;135;182;255mColabAPI Studio\x1b[0m");
+  term.writeln("\x1b[38;2;104;217;226mColabAPI Studio\x1b[0m");
   term.writeln(tr("Your cloud workspace is ready."));
   term.writeln("");
-  term.writeln("  \x1b[38;2;135;182;255mCtrl+N\x1b[0m  "+tr("New runtime"));
-  term.writeln("  \x1b[38;2;135;182;255mCtrl+S\x1b[0m  "+tr("Open shell"));
-  term.writeln("  \x1b[38;2;135;182;255mCtrl+K\x1b[0m  "+tr("Release runtime"));
+  term.writeln("  \x1b[38;2;104;217;226mCtrl+N\x1b[0m  "+tr("New runtime"));
+  term.writeln("  \x1b[38;2;104;217;226mCtrl+S\x1b[0m  "+tr("Open shell"));
+  term.writeln("  \x1b[38;2;104;217;226mCtrl+K\x1b[0m  "+tr("Release runtime"));
   term.writeln("");
   term.writeln(tr("Select a session to view telemetry or open its shell."));
   if(state?.demo)term.writeln("\x1b[38;2;240;187;110m"+tr("DEMO · sample data")+"\x1b[0m");
 }
 function bootTerminal(){
  if(!window.Terminal){$("#terminal").textContent="xterm.js unavailable";return}
- term=new Terminal({fontSize:13,fontFamily:"'JetBrains Mono','Noto Sans Mono CJK SC','Consolas','DejaVu Sans Mono',monospace",cursorBlink:true,scrollback:3000,theme:{background:"#1E1E2E",foreground:"#D5D9E5",cursor:"#9CC5FF",selectionBackground:"#3660A766",black:"#303143",brightBlack:"#8993A8",blue:"#82AAFF",green:"#A7DBA3",yellow:"#F1CC8B",red:"#F28B9E"}});
+ term=new Terminal({fontSize:13,fontFamily:"'JetBrains Mono','Noto Sans Mono CJK SC','Consolas','DejaVu Sans Mono',monospace",cursorBlink:true,scrollback:3000,theme:{background:"#121B2A",foreground:"#D6E0EF",cursor:"#64D9E2",selectionBackground:"#287B9666",black:"#27364B",brightBlack:"#8093AD",blue:"#8AB8FF",green:"#79DAB4",yellow:"#F1CC8B",red:"#F28B9E"}});
  fit=new FitAddon.FitAddon();term.loadAddon(fit);term.open($("#terminal"));
  const resize=()=>{try{fit.fit();if(state&&!state.demo)send("resize",{cols:term.cols,rows:term.rows}).catch(()=>{})}catch{}};
  new ResizeObserver(resize).observe($("#terminal"));requestAnimationFrame(resize);
@@ -67,10 +68,16 @@ function drawChart(svg,values,key){
  const line=document.createElementNS(ns,"path");line.setAttribute("d",d);line.setAttribute("stroke","var(--sky)");line.setAttribute("stroke-width","2");line.setAttribute("vector-effect","non-scaling-stroke");line.setAttribute("stroke-linecap","round");line.setAttribute("fill","none");svg.append(line)
 }
 function renderRows(){
- const list=$("#session-list"), key=JSON.stringify([state.sessions,state.selected,lang,state.demo]);if(key===lastRows)return;lastRows=key;list.replaceChildren();
+ const pageCount=Math.max(1,Math.ceil(state.sessions.length/SESSION_PAGE_SIZE));
+ sessionPage=Math.max(0,Math.min(sessionPage,pageCount-1));
+ const list=$("#session-list"), key=JSON.stringify([state.sessions,state.selected,lang,state.demo,sessionPage]);if(key===lastRows)return;lastRows=key;list.replaceChildren();
  $("#session-count").textContent=tr("{0} session(s)",state.sessions.length);
  if(!state.sessions.length){const e=document.createElement("div");e.className="empty";e.textContent=tr("No runtime yet. Use New runtime (Ctrl+N) to allocate one.");list.append(e)}
- for(const row of state.sessions){
+ $("#session-pagination").hidden=pageCount<=1;
+ $("#sessions-prev").disabled=sessionPage===0;
+ $("#sessions-next").disabled=sessionPage>=pageCount-1;
+ $("#session-page").textContent=(sessionPage+1)+" / "+pageCount;
+ for(const row of state.sessions.slice(sessionPage*SESSION_PAGE_SIZE,(sessionPage+1)*SESSION_PAGE_SIZE)){
    const b=document.createElement("button");b.className="session-row"+(row.name===state.selected?" selected":"");b.setAttribute("aria-pressed",row.name===state.selected?"true":"false");b.type="button";
    const dot=document.createElement("span");dot.className="dot"+(row.status==="expired"?" expired":"");b.append(dot);
    const wrap=document.createElement("span");wrap.className="flex-1 min-w-0";
@@ -92,8 +99,9 @@ function paint(){
  $("#keepalive").disabled=state.demo;$("#keep-state").style.background=state.keepalive?"#2563eb":"#aab0bd";$("#keep-state span").style.transform=state.keepalive?"translateX(12px)":"translateX(0)";
  $("#resource-context").textContent=state.selected||tr("No session selected.");
  $("#status-note").textContent=state.demo?tr("Sample values only — no Google account or GPU is used."):state.reason||(!state.signed_in?tr("Not signed in. Use Sign in (Ctrl+L) — Google's own browser flow."):state.selected&&!state.stats?tr("Awaiting telemetry"):"");
+ $("#status-note").title=$("#status-note").textContent;
  $("#terminal-title").textContent=state.terminal_title||tr("Terminal");
- $("#term-status").textContent=state.attached?tr("Connected"):tr("Ready");$("#disconnect").disabled=!state.attached||state.demo;
+ $("#term-status").textContent=state.attached?tr("Connected"):tr("Ready");$("#term-indicator").classList.toggle("connected",state.attached);$("#disconnect").disabled=!state.attached||state.demo;
  const metrics=metricData(state.stats);
  for(const e of $$("[data-metric]")){const key=e.dataset.metric,[v,note]=metrics[key];$(".metric-number",e).textContent=v==null?"—":v.toFixed(1);$(".metric-note",e).textContent=note||tr("Awaiting telemetry");drawChart($(".spark",e),state.history[key]||[],key)}
  $$("[data-action]").forEach(b=>{if(state.demo&&b.dataset.action!=="quit")b.disabled=true;else b.disabled=false});
@@ -133,6 +141,8 @@ async function globalAction(a){
 paintIcons();
 $("#theme").onclick=changeTheme;$("#keepalive").onclick=async()=>{if(!state.keepalive&&!await confirmAction(tr("Enable keep-alive for active sessions? Quotas and maximum lifetime still apply.")))return;await act("keepalive",{enabled:!state.keepalive})};
 $("#clear").onclick=()=>term?.clear();$("#disconnect").onclick=()=>act("disconnect");
+$("#sessions-prev").onclick=()=>{sessionPage--;renderRows()};
+$("#sessions-next").onclick=()=>{sessionPage++;renderRows()};
 $("#refresh").onclick=()=>reload().catch(e=>toast(e.message));
 $$("[data-action]").forEach(b=>b.onclick=()=>{let d=b.closest("details");if(d)d.open=false;globalAction(b.dataset.action)});
 $$("[data-session-action]").forEach(b=>b.onclick=()=>sessionAction(b.dataset.sessionAction));

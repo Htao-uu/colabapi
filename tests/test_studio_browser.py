@@ -21,6 +21,7 @@ def main():
     try:
         with sync_playwright() as p:
             args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"]
+            if os.getenv("COLABAPI_TEST_SINGLE_PROCESS"):args+=["--single-process","--no-zygote"]
             opts={"headless":True,"args":args}
             if os.getenv("COLABAPI_TEST_BROWSER"):opts["executable_path"]=os.environ["COLABAPI_TEST_BROWSER"]
             browser=p.chromium.launch(**opts)
@@ -47,6 +48,40 @@ def main():
             page.locator("#theme").click()
             expect(page.locator("html")).to_have_attribute("data-theme","light")
             capture(page,"studio-light-en.png")
+            # Page stays fixed at the supported minimum size and desktop sizes.
+            controller.rows_data=lambda: [
+                {"name":f"session-{i}", "runtime":"cpu", "status":"active", "remaining":"10h"}
+                for i in range(7)
+            ]
+            expect(page.get_by_text("session-0",exact=True).first).to_be_visible()
+            expect(page.locator("#session-pagination")).to_be_visible()
+            for width,height in [(900,640),(1024,700),(1250,850),(1440,900)]:
+                page.set_viewport_size({"width":width,"height":height})
+                page.wait_for_timeout(200)
+                bounds=page.evaluate("""() => ({
+                  page:document.documentElement.scrollHeight,
+                  width:document.documentElement.scrollWidth,
+                  layout:[...document.querySelectorAll('header, .metric, .studio-workspace, .studio-sidebar-footer, .terminal-wrap footer, #session-pagination, .toolbar')].map(e=>({class:e.className,bottom:e.getBoundingClientRect().bottom,right:e.getBoundingClientRect().right})),
+                  aside:document.querySelector('.studio-sidebar').scrollHeight,
+                  asideClient:document.querySelector('.studio-sidebar').clientHeight,
+                  pageY:scrollY
+                })""")
+                assert bounds["page"]<=height and bounds["width"]<=width, bounds
+                assert bounds["aside"]<=bounds["asideClient"]+1, bounds
+                assert all(e["bottom"]<=height+1 and e["right"]<=width+1 for e in bounds["layout"]), bounds
+                if (width,height)==(900,640):capture(page,"studio-compact-pagination.png")
+                page.mouse.wheel(0,700)
+                assert page.evaluate("scrollY") == 0, bounds
+            page.locator("#sessions-next").click()
+            expect(page.locator("#session-page")).to_have_text("2 / 4")
+            expect(page.get_by_text("session-2",exact=True)).to_be_visible()
+            page.locator("#sessions-next").click()
+            expect(page.get_by_text("session-4",exact=True)).to_be_visible()
+            page.locator("#sessions-next").click()
+            expect(page.get_by_text("session-6",exact=True)).to_be_visible()
+            expect(page.locator("#sessions-next")).to_be_disabled()
+            page.locator("#sessions-prev").click()
+            expect(page.get_by_text("session-4",exact=True)).to_be_visible()
             assert not errors, errors
             print("PASS: real Chromium rendering, xterm display, dark/light, language switch, instance selection, demo allocation disabled")
             browser.close()

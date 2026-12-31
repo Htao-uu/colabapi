@@ -18,3 +18,10 @@
 - Explicit read-only demo mode and actual Chromium screenshots for Chinese/English in light/dark.
 - Loopback-only local server, random token and origin checks, command whitelist.
 - Added API and real browser regression tests. No actual GPU allocation or Google sign-in in tests.
+
+## 0.2.3+zh.3 — Fixed desktop layout
+
+- Fit all dashboard sections to the window; no page scrolling.
+- Four cards stay in one row; compact layout for shorter windows.
+- Paginate runtime list (two per page) and retain terminal scrollback without a visible scrollbar.
+- Verified through real Chromium at 900×640, 1024×700, 1250×850 and 1440×900 and seven simulated sessions.

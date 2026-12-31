@@ -289,6 +289,8 @@
     "Demo account": "示例账户",
     "Overview": "总览",
     "No native desktop engine found. Install GTK/WebKit or pywebview; use --browser only if you want a browser tab.": "未找到桌面 WebView 引擎。请安装 GTK/WebKit 或 pywebview；仅在明确希望浏览器标签页时使用 --browser。",
-    "Desktop application shortcut installed: {0}": "已安装桌面应用入口：{0}"
+    "Desktop application shortcut installed: {0}": "已安装桌面应用入口：{0}",
+    "Previous page": "上一页",
+    "Next page": "下一页"
   }
 }
