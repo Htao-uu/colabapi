@@ -9,6 +9,8 @@ layer on top.
 
 from __future__ import annotations
 
+from .i18n import tr, languages, current_language, set_language
+
 import os
 import shutil
 import sys
@@ -37,7 +39,7 @@ colab = ColabCLI()
 # --------------------------------------------------------------------------- #
 def _require_colab() -> None:
     if not colab.available():
-        console.print(Panel.fit(INSTALL_HINT, title="Missing dependency", border_style="red"))
+        console.print(Panel.fit(INSTALL_HINT, title=tr('Missing dependency'), border_style="red"))
         raise SystemExit(1)
 
 
@@ -52,9 +54,9 @@ def _check_on_path() -> None:
     """
     here = os.path.dirname(os.path.abspath(sys.argv[0] or ""))
     if not here or shutil.which("colabapi"):
-        console.print("colabapi on PATH: [green]yes[/]")
+        console.print(tr('colabapi on PATH: [green]yes[/]'))
         return
-    console.print(f"colabapi on PATH: [yellow]no[/] (installed at {here})")
+    console.print(tr('colabapi on PATH: [yellow]no[/] (installed at {0})', here))
     fix = f'export PATH="{here}:$PATH"'
     console.print(Panel.fit(
         f"`colabapi` is not on your PATH, so the bare command will not work.\n\n"
@@ -62,7 +64,7 @@ def _check_on_path() -> None:
         f"Make it permanent:\n  echo '{fix}' >> ~/.bashrc\n\n"
         f"Or reinstall system-wide (recommended as root):\n"
         f"  pipx install --global --force colabapi",
-        title="Not on PATH", border_style="yellow"))
+        title=tr('Not on PATH'), border_style="yellow"))
 
 
 def _session_label(s: Session) -> str:
@@ -75,20 +77,19 @@ def _pick_session(action: str, name: str | None = None) -> Session:
     store = SessionStore.load()
     active = store.active()
     if not active:
-        console.print("[red]No active runtime.[/] Start one with [bold]colabapi run[/].")
+        console.print(tr('[red]No active runtime.[/] Start one with [bold]colabapi run[/].'))
         raise SystemExit(1)
     if name:
         s = store.get(name)
         if not s:
-            console.print(f"[red]No session named '{name}'.[/] "
-                          f"Known: {', '.join(x.name for x in active) or '(none)'}")
+            console.print(tr("[red]No session named '{0}'.[/] Known: {1}", name, ', '.join((x.name for x in active)) or '(none)'))
             raise SystemExit(1)
     elif len(active) == 1:
         s = active[0]
     else:
-        s = ui.select(active, title=f"Select a session to {action}:", to_label=_session_label)
+        s = ui.select(active, title=tr('Select a session to {0}:', tr(action)), to_label=_session_label)
         if s is None:
-            console.print("[dim]Cancelled.[/]")
+            console.print(tr('[dim]Cancelled.[/]'))
             raise SystemExit(0)
     colab.session = s.name  # target this exact session for all follow-up calls
     return s
@@ -137,11 +138,11 @@ def _expired_reason(s: Session, c: ColabCLI | None = None) -> str | None:
     """
     rem = timing.remaining(s.started_at, s.max_lifetime_hours)
     if rem is not None and rem <= 0:
-        return "it is past Colab's max lifetime cap"
+        return tr("it is past Colab's max lifetime cap")
 
     known = _colab_knows(s.name or "")
     if known is False:
-        return "Colab no longer has this session (it ended or was cleaned up)"
+        return tr('Colab no longer has this session (it ended or was cleaned up)')
 
     c = c or colab
     if not c.available():
@@ -149,16 +150,16 @@ def _expired_reason(s: Session, c: ColabCLI | None = None) -> str | None:
     try:
         res = c.status()
     except Exception:  # noqa: BLE001 -- a timed-out probe reads as unreachable
-        return "the runtime did not answer the status check"
+        return tr('the runtime did not answer the status check')
     low = res.text.lower()
     if "not found" in low or "lost" in low or "404" in low:
-        return "Colab reports the session is gone"
+        return tr('Colab reports the session is gone')
     if res.ok:
         return None
     if any(w in low for w in ("auth", "login", "credential", "sign in")):
         return None
     first = res.text.strip().splitlines()[0].strip() if res.text.strip() else ""
-    return f"the runtime no longer answers ({first})" if first else "the runtime no longer answers"
+    return tr('the runtime no longer answers ({0})', first) if first else tr('the runtime no longer answers')
 
 
 def _colab_knows(name: str) -> bool | None:
@@ -178,8 +179,8 @@ def _colab_knows(name: str) -> bool | None:
 
 
 def _print_expired(name: str, reason: str) -> None:
-    console.print(f"[red]Session '{name}' has expired[/] - {reason}.")
-    console.print(f"It is only a stale entry now. Remove it with: [bold]colabapi stop {name}[/]")
+    console.print(tr("[red]Session '{0}' has expired[/] - {1}.", name, reason))
+    console.print(tr('It is only a stale entry now. Remove it with: [bold]colabapi stop {0}[/]', name))
 
 
 def _session_states(sessions: list[Session]) -> dict[str, str | None]:
@@ -214,6 +215,30 @@ def cli() -> None:
     ensure_dirs()
 
 
+@cli.command(name="desktop-install")
+def desktop_install() -> None:
+    """Install the Linux ColabAPI Studio launcher and icon."""
+    from .studio import install_desktop_entry
+    try:
+        entry=install_desktop_entry()
+    except (RuntimeError,OSError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    console.print(tr("Desktop application shortcut installed: {0}", entry))
+
+@cli.command(name="language")
+@click.argument("code", required=False)
+def language_cmd(code: str | None) -> None:
+    """List available UI languages or set one (e.g. en or zh-CN)."""
+    if code is None:
+        for k, label in languages().items():
+            console.print(("✓ " if k == current_language() else "  ") + k + "  " + label)
+        return
+    if code not in languages():
+        raise click.BadParameter(tr("Unknown language: {0}", code))
+    set_language(code)
+    console.print(tr("Language set to {0}.", languages()[code]))
+
+
 # --------------------------------------------------------------------------- #
 # login
 # --------------------------------------------------------------------------- #
@@ -222,17 +247,13 @@ def login() -> None:
     """Sign in to Colab through Google's browser flow (no password asked)."""
     _require_colab()
     console.print(Panel.fit(
-        "colabapi hands off to Google's official sign-in.\n\n"
-        "If this is your first sign-in, a browser window opens for [bold]Google's\n"
-        "own login[/] (including any 2FA or device checks). [bold]Your password\n"
-        "never touches colabapi.[/] If you're already signed in, this just lists\n"
-        "your sessions.",
-        title="Sign in to Colab", border_style="cyan"))
+        tr("colabapi hands off to Google's official sign-in.\n\nIf this is your first sign-in, a browser window opens for [bold]Google's\nown login[/] (including any 2FA or device checks). [bold]Your password\nnever touches colabapi.[/] If you're already signed in, this just lists\nyour sessions."),
+        title=tr('Sign in to Colab'), border_style="cyan"))
     code = colab.login()
     if code == 0:
-        console.print("[green]Signed in.[/] Next: [bold]colabapi run[/]")
+        console.print(tr('[green]Signed in.[/] Next: [bold]colabapi run[/]'))
     else:
-        console.print(f"[yellow]Sign-in exited with code {code}.[/] Try again or run [bold]colabapi doctor[/].")
+        console.print(tr('[yellow]Sign-in exited with code {0}.[/] Try again or run [bold]colabapi doctor[/].', code))
 
 
 # --------------------------------------------------------------------------- #
@@ -262,7 +283,7 @@ def logout() -> None:
                 os.remove(path)
                 removed = True
         except OSError as exc:
-            console.print(f"[yellow]Could not remove {path}:[/] {exc}")
+            console.print(tr('[yellow]Could not remove {0}:[/] {1}', path, exc))
 
     # colabapi's own session registry (the store behind `sessions` / `shell`).
     try:
@@ -279,11 +300,10 @@ def logout() -> None:
             pass
 
     if removed:
-        console.print("[green]Signed out of Google.[/] Run [bold]colabapi login[/] to sign in again.")
-        console.print("[dim]Any runtimes still allocated on Colab's side keep running until "
-                      "Colab's timers end them.[/]")
+        console.print(tr('[green]Signed out of Google.[/] Run [bold]colabapi login[/] to sign in again.'))
+        console.print(tr("[dim]Any runtimes still allocated on Colab's side keep running until Colab's timers end them.[/]"))
     else:
-        console.print("You are already signed out.")
+        console.print(tr('You are already signed out.'))
 
 
 # --------------------------------------------------------------------------- #
@@ -292,8 +312,19 @@ def logout() -> None:
 # Named explicitly: the function cannot be called `ui` without shadowing the
 # `ui` picker module imported at the top of this file.
 @cli.command(name="ui")
-def ui_cmd() -> None:
-    """Open the colabapi desktop window (a graphical front end for the CLI)."""
+@click.option("--classic", is_flag=True, help="Open the original Tkinter interface.")
+@click.option("--browser", is_flag=True, help="Use the default browser instead of a desktop window.")
+@click.option("--demo", is_flag=True, help="Read-only example data; never allocates a runtime.")
+@click.option("--headless", is_flag=True, help="Start the local server and print its local URL.")
+def ui_cmd(classic: bool, browser: bool, demo: bool, headless: bool) -> None:
+    """Open ColabAPI Studio (or the classic Tkinter interface)."""
+    if not classic:
+        from . import studio
+        try:
+            result=studio.run(demo=demo,browser=browser,headless=headless)
+        except (RuntimeError,OSError) as exc:
+            raise click.ClickException(str(exc)) from exc
+        raise SystemExit(result)
     try:
         from . import gui
     except ImportError:
@@ -305,9 +336,8 @@ def ui_cmd() -> None:
         _tk_missing_help(str(exc))
         raise SystemExit(1)
     except Exception as exc:  # noqa: BLE001 -- a broken display must not traceback
-        console.print(f"[red]Could not open the colabapi window:[/] {exc}")
-        console.print("[dim]All the same actions work from the command line "
-                      "(see `colabapi --help`).[/]")
+        console.print(tr('[red]Could not open the colabapi window:[/] {0}', exc))
+        console.print(tr('[dim]All the same actions work from the command line (see `colabapi --help`).[/]'))
         raise SystemExit(1)
     raise SystemExit(code)
 
@@ -319,32 +349,22 @@ def _tk_missing_help(detail: str = "") -> None:
         # Printing the python3-tk advice here would send the user to fix
         # something that is not broken.
         console.print(Panel.fit(
-            "The window's embedded terminal needs [bold]pyte[/], which is missing.\n"
-            "It normally installs with colabapi:\n\n"
-            "  [bold]pip install pyte[/]\n\n"
-            "or reinstall colabapi itself:  [bold]pipx install --force colabapi[/]",
+            tr("The window's embedded terminal needs [bold]pyte[/], which is missing.\nIt normally installs with colabapi:\n\n  [bold]pip install pyte[/]\n\nor reinstall colabapi itself:  [bold]pipx install --force colabapi[/]"),
             title="colabapi ui", border_style="yellow"))
         return
     if "display" in detail:
         # Tkinter is fine; there is just no screen (headless box, plain ssh).
         console.print(Panel.fit(
-            "No graphical display is reachable, so the window cannot open.\n"
-            f"[dim]{detail}[/]\n\n"
-            "Run this on a machine with a desktop session (or connect with\n"
-            "X forwarding: [bold]ssh -X[/]). Every action in the window is\n"
-            "also a plain command; see [bold]colabapi --help[/].",
+            tr('No graphical display is reachable, so the window cannot open.\n[dim]{0}[/]\n\nRun this on a machine with a desktop session (or connect with\nX forwarding: [bold]ssh -X[/]). Every action in the window is\nalso a plain command; see [bold]colabapi --help[/].', detail),
             title="colabapi ui", border_style="yellow"))
         return
-    lines = ["The graphical window needs Tkinter, which is part of Python itself\n"
-             "but is sometimes packaged separately."]
+    lines = [tr('The graphical window needs Tkinter, which is part of Python itself\nbut is sometimes packaged separately.')]
     if detail:
         lines.append(f"\n[dim]{detail}[/]")
     if plat.IS_LINUX:
-        lines.append("\nInstall it, then retry:\n  [bold]sudo apt install python3-tk[/]   (Debian / Ubuntu / Kali)\n"
-                     "  [bold]sudo dnf install python3-tkinter[/]   (Fedora)")
+        lines.append(tr('\nInstall it, then retry:\n  [bold]sudo apt install python3-tk[/]   (Debian / Ubuntu / Kali)\n  [bold]sudo dnf install python3-tkinter[/]   (Fedora)'))
     else:
-        lines.append("\nReinstall Python from python.org with the default options\n"
-                     "(they include Tkinter), then retry.")
+        lines.append(tr('\nReinstall Python from python.org with the default options\n(they include Tkinter), then retry.'))
     console.print(Panel.fit("".join(lines), title="colabapi ui", border_style="yellow"))
 
 
@@ -358,18 +378,18 @@ def runtimes() -> None:
 
 
 def _print_runtimes() -> None:
-    table = Table(title="Colab runtimes", header_style="bold cyan")
-    table.add_column("Key")
-    table.add_column("Runtime")
-    table.add_column("Accelerator")
-    table.add_column("Availability")
-    table.add_column("Notes", style="dim")
+    table = Table(title=tr('Colab runtimes'), header_style="bold cyan")
+    table.add_column(tr('Key'))
+    table.add_column(tr('Runtime'))
+    table.add_column(tr('Accelerator'))
+    table.add_column(tr('Availability'))
+    table.add_column(tr('Notes'), style="dim")
     for r in rt.RUNTIMES:
-        avail = "[green]available[/]" if r.free else \
-            f"[yellow]needs {r.tier.upper()}[/] (not on a free account)"
-        table.add_row(r.key, r.label, r.accelerator, avail, r.notes)
+        avail = tr('[green]available[/]') if r.free else \
+            tr('[yellow]needs {0}[/] (not on a free account)', r.tier.upper())
+        table.add_row(r.key, r.label, tr(r.accelerator), avail, tr(r.notes))
     console.print(table)
-    console.print("[dim]Free-account requests for paid runtimes are refused by Colab itself.[/]")
+    console.print(tr('[dim]Free-account requests for paid runtimes are refused by Colab itself.[/]'))
 
 
 # --------------------------------------------------------------------------- #
@@ -385,19 +405,18 @@ def run(runtime_key: str | None, yes: bool) -> None:
 
     _print_runtimes()
     if not runtime_key:
-        runtime_key = Prompt.ask("Runtime", default=cfg.default_runtime,
+        runtime_key = Prompt.ask(tr('Choose runtime'), default=cfg.default_runtime,
                                  choices=[r.key for r in rt.RUNTIMES])
     chosen = rt.get(runtime_key)
     if not chosen:
-        console.print(f"[red]Unknown runtime '{runtime_key}'.[/]")
+        console.print(tr("[red]Unknown runtime '{0}'.[/]", runtime_key))
         raise SystemExit(1)
 
     if not chosen.free and not yes:
         console.print(Panel.fit(
-            f"[yellow]{chosen.label}[/] needs [bold]{chosen.tier.upper()}[/]. If your account\n"
-            "isn't subscribed, Colab will refuse to allocate it.",
+            tr("[yellow]{0}[/] needs [bold]{1}[/]. If your account\nisn't subscribed, Colab will refuse to allocate it.", chosen.label, chosen.tier.upper()),
             border_style="yellow"))
-        if not Confirm.ask("Continue anyway?", default=False):
+        if not Confirm.ask(tr('Continue anyway?'), default=False):
             raise SystemExit(0)
 
     # Ask the user to name this session; used as `colab new -s <name>` and for
@@ -405,21 +424,20 @@ def run(runtime_key: str | None, yes: bool) -> None:
     store = SessionStore.load()
     suggested = _default_session_name()
     while True:
-        raw = Prompt.ask("Name this session", default=suggested)
+        raw = Prompt.ask(tr('Name this session'), default=suggested)
         name = _sanitize_name(raw)
         if store.get(name):
-            console.print(f"[yellow]You already have a session named '{name}'.[/] Pick another.")
+            console.print(tr("[yellow]You already have a session named '{0}'.[/] Pick another.", name))
             suggested = _default_session_name()
             continue
         break
 
     flags = " ".join(chosen.colab_flags)
-    console.print(f"Requesting [cyan]{chosen.label}[/] via [bold]colab new -s {name} {flags}[/]…")
-    console.print("[dim]If you're not signed in yet, a browser opens for Google's login first.[/]\n")
+    console.print(tr('Requesting [cyan]{0}[/] via [bold]colab new -s {1} {2}[/]…', chosen.label, name, flags))
+    console.print(tr("[dim]If you're not signed in yet, a browser opens for Google's login first.[/]\n"))
     code = colab.new_runtime(chosen.colab_flags, name=name)
     if code != 0:
-        console.print(f"\n[red]colab new failed (exit {code}).[/] "
-                      "Run [bold]colabapi login[/] then retry, or [bold]colabapi doctor[/].")
+        console.print(tr('\n[red]colab new failed (exit {0}).[/] Run [bold]colabapi login[/] then retry, or [bold]colabapi doctor[/].', code))
         raise SystemExit(1)
 
     s = Session(runtime=chosen.key, started_at=time.time(),
@@ -428,10 +446,9 @@ def run(runtime_key: str | None, yes: bool) -> None:
     cfg.default_runtime = chosen.key
     cfg.save()
 
-    console.print(f"[green]Runtime '{name}' ready.[/] {timing.session_line(s.started_at, s.max_lifetime_hours)}")
-    console.print(f"\nNow: [bold]colabapi shell[/] · [bold]colabapi monitor[/] · [bold]colabapi stop {name}[/]")
-    console.print("[dim]Tip: `colabapi service install` restarts the keep-alive after a logout "
-                  "or reboot, so the session survives your machine sleeping.[/]")
+    console.print(tr("[green]Runtime '{0}' ready.[/] {1}", name, timing.session_line(s.started_at, s.max_lifetime_hours)))
+    console.print(tr('\nNow: [bold]colabapi shell[/] · [bold]colabapi monitor[/] · [bold]colabapi stop {0}[/]', name))
+    console.print(tr('[dim]Tip: `colabapi service install` restarts the keep-alive after a logout or reboot, so the session survives your machine sleeping.[/]'))
     console.print(f"[dim]{persist.detach_hint(name)}[/]")
 
 
@@ -450,7 +467,7 @@ def shell(name: str | None) -> None:
     # Check before opening: connecting a full split layout to a dead runtime
     # shows an instant "[exited]" and reads like colabapi is broken. Saying
     # "expired, run stop" up front is both faster and honest.
-    console.print(f"[dim]Checking that '{s.name}' is reachable…[/]")
+    console.print(tr("[dim]Checking that '{0}' is reachable…[/]", s.name))
     reason = _expired_reason(s)
     if reason:
         _print_expired(s.name, reason)
@@ -462,8 +479,7 @@ def shell(name: str | None) -> None:
     if reason:
         _print_expired(s.name, reason)
     else:
-        console.print(f"[dim]Shell closed. Session '{s.name}' is still running "
-                      f"(use `colabapi stop {s.name}` to end it).[/]")
+        console.print(tr("[dim]Shell closed. Session '{0}' is still running (use `colabapi stop {1}` to end it).[/]", s.name, s.name))
 
 
 @cli.command()
@@ -497,7 +513,7 @@ def monitor(name: str | None) -> None:
         return f"{s.name} · {timing.session_line(s.started_at, s.max_lifetime_hours)}"
 
     monitor_mod.live_monitor(_run_remote, line, interval=Config.load().monitor_interval)
-    console.print("[dim]Monitor closed.[/]")
+    console.print(tr('[dim]Monitor closed.[/]'))
 
 
 # Hidden: the resilient console that runs inside the bottom tmux pane of `shell`.
@@ -532,26 +548,25 @@ def sessions() -> None:
     """List the sessions colabapi manages, with a live reachability check."""
     active = SessionStore.load().active()
     if not active:
-        console.print("No active sessions. Start one with [bold]colabapi run[/].")
+        console.print(tr('No active sessions. Start one with [bold]colabapi run[/].'))
         return
-    console.print("[dim]Checking each session's runtime…[/]")
+    console.print(tr("[dim]Checking each session's runtime…[/]"))
     states = _session_states(active)
-    table = Table(title="colabapi sessions", header_style="bold cyan")
-    table.add_column("Name")
-    table.add_column("Runtime")
-    table.add_column("State")
-    table.add_column("Uptime / est. remaining")
+    table = Table(title=tr('colabapi sessions'), header_style="bold cyan")
+    table.add_column(tr('Name'))
+    table.add_column(tr('Runtime'))
+    table.add_column(tr('State'))
+    table.add_column(tr('Uptime / est. remaining'))
     for s in active:
         reason = states.get(s.name or "")
-        state = "[green]active[/]" if reason is None else "[red]expired[/]"
+        state = tr('[green]active[/]') if reason is None else tr('[red]expired[/]')
         table.add_row(s.name, s.runtime, state,
                       timing.session_line(s.started_at, s.max_lifetime_hours))
     console.print(table)
     dead = [n for n, r in states.items() if r is not None]
     if dead:
-        console.print("[yellow]Expired sessions are stale entries; their runtimes are gone.[/] "
-                      f"Remove them with: [bold]colabapi stop {dead[0]}[/]"
-                      + ("" if len(dead) == 1 else " (and so on for each)"))
+        console.print(tr('[yellow]Expired sessions are stale entries; their runtimes are gone.[/] Remove them with: [bold]colabapi stop {0}[/]', dead[0])
+                      + ("" if len(dead) == 1 else tr(' (and so on for each)')))
 
 
 @cli.command()
@@ -563,18 +578,18 @@ def status(name: str | None) -> None:
     """
     s = _pick_session("check", name)
     table = Table(show_header=False, box=None)
-    table.add_row("Session", f"[cyan]{s.name}[/]")
-    table.add_row("Runtime", s.runtime)
-    table.add_row("Uptime / est.", timing.session_line(s.started_at, s.max_lifetime_hours))
+    table.add_row(tr('Session'), f"[cyan]{s.name}[/]")
+    table.add_row(tr('Runtime'), s.runtime)
+    table.add_row(tr('Uptime / est.'), timing.session_line(s.started_at, s.max_lifetime_hours))
     if colab.available():
         res = colab.status()  # colab.session already set by _pick_session
-        reach = "[green]reachable[/]" if res.ok else "[red]unreachable (session may have ended)[/]"
-        table.add_row("colab status", reach)
+        reach = tr('[green]reachable[/]') if res.ok else tr('[red]unreachable (session may have ended)[/]')
+        table.add_row(tr('colab status'), reach)
         if res.text.strip():
             table.add_row("", f"[dim]{res.text.strip().splitlines()[0]}[/]")
     if service.is_installed():
-        table.add_row("Service", "installed")
-    console.print(Panel(table, title="colabapi status", border_style="cyan"))
+        table.add_row(tr('Service'), tr('installed'))
+    console.print(Panel(table, title=tr('colabapi status'), border_style="cyan"))
 
 
 # --------------------------------------------------------------------------- #
@@ -593,16 +608,16 @@ def stop(name: str | None, keep_remote: bool) -> None:
     s = _pick_session("stop", name)
     store = SessionStore.load()
     if not keep_remote and colab.available():
-        console.print(f"Stopping [cyan]{s.name}[/] via [bold]colab stop[/]…")
+        console.print(tr('Stopping [cyan]{0}[/] via [bold]colab stop[/]…', s.name))
         res = colab.stop_session()  # colab.session already set by _pick_session
         if res.ok:
-            console.print("[green]Runtime stopped and released.[/]")
+            console.print(tr('[green]Runtime stopped and released.[/]'))
         else:
             first = res.text.strip().splitlines()[0] if res.text.strip() else ""
-            console.print(f"[yellow]colab stop exited {res.returncode}.[/] {first}")
-            console.print("[dim]You can also stop it in the Colab UI (Runtime → Disconnect and delete runtime).[/]")
+            console.print(tr('[yellow]colab stop exited {0}.[/] {1}', res.returncode, first))
+            console.print(tr('[dim]You can also stop it in the Colab UI (Runtime → Disconnect and delete runtime).[/]'))
     store.remove(s.name)
-    console.print(f"[green]Removed '{s.name}' from colabapi.[/]")
+    console.print(tr("[green]Removed '{0}' from colabapi.[/]", s.name))
 
 
 # --------------------------------------------------------------------------- #
@@ -643,27 +658,23 @@ def daemon(name: str | None, foreground: bool) -> None:
     from . import daemonctl
 
     if name:
-        console.print("[dim]The background keep-alive covers every active session, "
-                      f"so '{name}' is included automatically.[/]")
+        console.print(tr("[dim]The background keep-alive covers every active session, so '{0}' is included automatically.[/]", name))
 
     if daemonctl.is_running():
         pid = daemonctl.stop()
-        console.print(f"[yellow]Keep-alive deactivated[/] (stopped background supervisor, pid {pid}).")
-        console.print("[dim]Runtimes keep running; without the keep-alive they can idle out. "
-                      "Run `colabapi daemon` to turn it back on.[/]")
+        console.print(tr('[yellow]Keep-alive deactivated[/] (stopped background supervisor, pid {0}).', pid))
+        console.print(tr('[dim]Runtimes keep running; without the keep-alive they can idle out. Run `colabapi daemon` to turn it back on.[/]'))
         return
 
     pid = daemonctl.start()
-    console.print(f"[green]Keep-alive activated.[/] It runs in the background (pid {pid}) "
-                  "and covers every active session, including ones you start later.")
-    console.print("[dim]Your terminal stays free. Run `colabapi daemon` again to turn it off. "
-                  "For keep-alive that survives reboot and logout: `colabapi service install`.[/]")
+    console.print(tr('[green]Keep-alive activated.[/] It runs in the background (pid {0}) and covers every active session, including ones you start later.', pid))
+    console.print(tr('[dim]Your terminal stays free. Run `colabapi daemon` again to turn it off. For keep-alive that survives reboot and logout: `colabapi service install`.[/]'))
 
 
 def _daemon_one(name: str) -> None:
     """Blocking supervision of a single named session (--foreground NAME)."""
     s = _pick_session("supervise", name)
-    console.print(f"[cyan]colabapi keep-alive supervisor started for '{s.name}'[/]")
+    console.print(tr("[cyan]colabapi keep-alive supervisor started for '{0}'[/]", s.name))
 
     sup = KeepAliveSupervisor(s.name, on_event=lambda m: console.print(f"[dim]{m}[/]"))
     sup.start()
@@ -676,15 +687,14 @@ def _daemon_one(name: str) -> None:
             if rem is not None and rem <= 0:
                 # Colab's absolute lifetime cap is enforced server-side. Pinging
                 # past it achieves nothing, so we stop rather than hammer it.
-                console.print("[yellow]Past Colab's max lifetime cap; the runtime is gone. "
-                              "Start a new one with `colabapi run`.[/]")
+                console.print(tr("[yellow]Past Colab's max lifetime cap; the runtime is gone. Start a new one with `colabapi run`.[/]"))
                 break
             time.sleep(15)
     except KeyboardInterrupt:
         pass
     finally:
         sup.stop()
-        console.print("[dim]Supervisor stopped. (The runtime itself keeps running.)[/]")
+        console.print(tr('[dim]Supervisor stopped. (The runtime itself keeps running.)[/]'))
 
 
 def _daemon_all() -> None:
@@ -697,7 +707,7 @@ def _daemon_all() -> None:
     keying the retired set on (name, started_at) means a *new* session reusing
     the name is supervised again.
     """
-    console.print("[cyan]colabapi keep-alive supervisor (service mode: all sessions)[/]")
+    console.print(tr('[cyan]colabapi keep-alive supervisor (service mode: all sessions)[/]'))
     sups: dict[str, KeepAliveSupervisor] = {}
     retired: set[tuple[str, float | None]] = set()
     said_waiting = False
@@ -712,13 +722,13 @@ def _daemon_all() -> None:
                 if rem is not None and rem <= 0:
                     # Past the server-side cap: pinging achieves nothing.
                     retired.add((sname, s.started_at))
-                    console.print(f"[yellow]'{sname}' is past Colab's max lifetime cap; not supervising.[/]")
+                    console.print(tr("[yellow]'{0}' is past Colab's max lifetime cap; not supervising.[/]", sname))
                     continue
                 sup = KeepAliveSupervisor(
                     sname, on_event=lambda m, n=sname: console.print(f"[dim][{n}] {m}[/]"))
                 sup.start()
                 sups[sname] = sup
-                console.print(f"[green]supervising '{sname}'[/]")
+                console.print(tr("[green]supervising '{0}'[/]", sname))
             # Retire what is finished.
             for sname in list(sups):
                 s = active.get(sname)
@@ -730,13 +740,13 @@ def _daemon_all() -> None:
                     if sups[sname].gave_up:
                         console.print(f"[red][{sname}] {sups[sname].health.reason}[/]")
                     elif capped:
-                        console.print(f"[yellow]'{sname}' passed Colab's max lifetime cap; stopping its supervisor.[/]")
+                        console.print(tr("[yellow]'{0}' passed Colab's max lifetime cap; stopping its supervisor.[/]", sname))
                     sups[sname].stop()
                     del sups[sname]
                     if s is not None:
                         retired.add((sname, s.started_at))
             if not active and not said_waiting:
-                console.print("[dim]No active sessions; waiting. (`colabapi run` to start one.)[/]")
+                console.print(tr('[dim]No active sessions; waiting. (`colabapi run` to start one.)[/]'))
                 said_waiting = True
             elif active:
                 said_waiting = False
@@ -746,7 +756,7 @@ def _daemon_all() -> None:
     finally:
         for sup in sups.values():
             sup.stop()
-        console.print("[dim]Supervisor stopped. (Runtimes themselves keep running.)[/]")
+        console.print(tr('[dim]Supervisor stopped. (Runtimes themselves keep running.)[/]'))
 
 
 # --------------------------------------------------------------------------- #
@@ -758,43 +768,42 @@ def doctor() -> None:
     _check_on_path()
 
     osname = "Windows" if plat.IS_WINDOWS else ("macOS" if plat.IS_MACOS else "Linux")
-    console.print(f"platform: [cyan]{osname}[/] ({plat.default_shell_hint()})")
+    console.print(tr('platform: [cyan]{0}[/] ({1})', osname, plat.default_shell_hint()))
 
     ok = colab.available()
     if plat.IS_WINDOWS:
         # On Windows the `colab` binary exists but cannot run (it imports termios
         # at startup), so what matters is whether we can import and drive the
         # package in-process through our shim -- not whether the .exe is present.
-        console.print(f"google-colab-cli importable: {'[green]yes[/]' if ok else '[red]no[/]'}")
-        console.print("windows compatibility shim: [green]active[/] "
-                      "[dim](supplies termios/tty; Google's CLI is Linux/macOS-only)[/]")
+        console.print(tr('google-colab-cli importable: {0}', tr('[green]yes[/]') if ok else tr('[red]no[/]')))
+        console.print(tr("windows compatibility shim: [green]active[/] [dim](supplies termios/tty; Google's CLI is Linux/macOS-only)[/]"))
         if plat.supports_ansi():
-            console.print("ANSI colours: [green]on[/]")
+            console.print(tr('ANSI colours: [green]on[/]'))
         elif not sys.stdout.isatty():
             # Piped or captured output disables colour by design; without the
             # qualifier this line reads as a fault when nothing is wrong.
-            console.print("ANSI colours: [yellow]unavailable[/] (output is not a terminal)")
+            console.print(tr('ANSI colours: [yellow]unavailable[/] (output is not a terminal)'))
         else:
-            console.print("ANSI colours: [yellow]unavailable[/]")
+            console.print(tr('ANSI colours: [yellow]unavailable[/]'))
         console.print("registered in Windows: "
-                      f"{'[green]yes[/]' if _winreg_registered() else '[yellow]no[/] (run `colabapi register`)'}")
+                      f"{'[green]是[/]' if _winreg_registered() else '[yellow]no[/] (run `colabapi register`)'}")
     else:
         console.print(
-            "official colab CLI: "
-            + (f"[green]found[/] at {colab.path()}" if ok else "[red]not found[/]")
+            tr('official colab CLI: ')
+            + (tr('[green]found[/] at {0}', colab.path()) if ok else tr('[red]not found[/]'))
         )
     if not ok:
         console.print(Panel.fit(INSTALL_HINT, border_style="yellow"))
         return
 
-    console.print(f"colab version: [cyan]{colab.version()}[/]")
+    console.print(tr('colab version: [cyan]{0}[/]', colab.version()))
     # Surface the live `new` interface so flag drift is visible.
     help_new = colab.help_text("new")
     for flag in ("--gpu", "--tpu"):
-        mark = "[green]present[/]" if flag in help_new else "[yellow]NOT found, flag mapping may need update[/]"
+        mark = tr('[green]present[/]') if flag in help_new else tr('[yellow]NOT found, flag mapping may need update[/]')
         console.print(f"colab new {flag}: {mark}")
-    console.print(f"service: {'[green]installed[/]' if service.is_installed() else '[yellow]not installed[/]'}")
-    console.print("[dim]If flags differ, edit colabapi/runtime.py (colab_flags); that's the single source.[/]")
+    console.print(tr('service: {0}', tr('[green]installed[/]') if service.is_installed() else tr('[yellow]not installed[/]')))
+    console.print(tr("[dim]If flags differ, edit colabapi/runtime.py (colab_flags); that's the single source.[/]"))
 
 
 def _winreg_registered() -> bool:
@@ -818,16 +827,15 @@ def register() -> None:
     from . import winreg_install
 
     if not plat.IS_WINDOWS:
-        console.print("[yellow]This command only applies to Windows.[/] Nothing to do.")
+        console.print(tr('[yellow]This command only applies to Windows.[/] Nothing to do.'))
         return
     try:
         exe = winreg_install.register()
     except Exception as exc:  # noqa: BLE001
-        console.print(f"[red]Could not register:[/] {exc}")
+        console.print(tr('[red]Could not register:[/] {0}', exc))
         raise SystemExit(1)
-    console.print(f"[green]Registered colabapi with Windows.[/] ({exe})")
-    console.print("[dim]It now appears in Settings → Installed apps, and `colabapi` "
-                  "works from the Start menu and Win+R.[/]")
+    console.print(tr('[green]Registered colabapi with Windows.[/] ({0})', exe))
+    console.print(tr('[dim]It now appears in Settings → Installed apps, and `colabapi` works from the Start menu and Win+R.[/]'))
 
 
 @cli.command()
@@ -836,12 +844,11 @@ def unregister() -> None:
     from . import winreg_install
 
     if not plat.IS_WINDOWS:
-        console.print("[yellow]This command only applies to Windows.[/] Nothing to do.")
+        console.print(tr('[yellow]This command only applies to Windows.[/] Nothing to do.'))
         return
     winreg_install.unregister()
-    console.print("[green]Removed colabapi's Windows registry entries.[/]")
-    console.print("[dim]The package itself is still installed "
-                  "(remove it with `pipx uninstall colabapi`).[/]")
+    console.print(tr("[green]Removed colabapi's Windows registry entries.[/]"))
+    console.print(tr('[dim]The package itself is still installed (remove it with `pipx uninstall colabapi`).[/]'))
 
 
 @cli.command(context_settings={"ignore_unknown_options": True})
@@ -872,10 +879,10 @@ def svc_install() -> None:
         console.print(f"[yellow]{exc}[/]")
         raise SystemExit(1)
     except Exception as exc:  # noqa: BLE001
-        console.print(f"[red]Could not install the service:[/] {exc}")
+        console.print(tr('[red]Could not install the service:[/] {0}', exc))
         raise SystemExit(1)
-    console.print(f"[green]Installed[/] {path}")
-    console.print(f"Start it with: [bold]{service.start_hint()}[/]")
+    console.print(tr('[green]Installed[/] {0}', path))
+    console.print(tr('Start it with: [bold]{0}[/]', service.start_hint()))
 
 
 @svc.command("uninstall")
@@ -886,7 +893,7 @@ def svc_uninstall() -> None:
     except service.ServiceUnsupported as exc:
         console.print(f"[yellow]{exc}[/]")
         raise SystemExit(1)
-    console.print("[green]Removed the colabapi service.[/]")
+    console.print(tr('[green]Removed the colabapi service.[/]'))
 
 
 @svc.command("status")
@@ -901,19 +908,20 @@ def main() -> None:
     # as the legacy ANSI code page (cp1252), which cannot represent the glyphs
     # this tool prints. Force UTF-8 before Rich or anything else writes a byte;
     # errors="replace" guarantees a mangled glyph instead of a crash.
-    if sys.platform == "win32":
-        for stream in (sys.stdout, sys.stderr):
-            try:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            encoding = (stream.encoding or "").lower().replace("-", "")
+            if sys.platform == "win32" or encoding != "utf8":
                 stream.reconfigure(encoding="utf-8", errors="replace")
-            except (AttributeError, OSError):
-                pass
+        except (AttributeError, OSError, ValueError):
+            pass
     try:
         cli()
     except ColabCliNotFound as exc:
-        console.print(Panel.fit(str(exc), title="Missing dependency", border_style="red"))
+        console.print(Panel.fit(str(exc), title=tr('Missing dependency'), border_style="red"))
         sys.exit(1)
     except KeyboardInterrupt:
-        console.print("\n[dim]Interrupted.[/]")
+        console.print(tr('\n[dim]Interrupted.[/]'))
         sys.exit(130)
 
 

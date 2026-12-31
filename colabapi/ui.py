@@ -12,6 +12,8 @@ work.
 
 from __future__ import annotations
 
+from .i18n import tr
+
 import sys
 from typing import Callable, Optional, Sequence, TypeVar
 
@@ -70,9 +72,9 @@ def _normalize(ch: str) -> str:
 
 
 def select(options: Sequence[T],
-           title: str = "Select",
+           title: str = tr('Select'),
            to_label: Callable[[T], str] = str,
-           footer: str = "↑/↓ move · Enter select · q cancel") -> Optional[T]:
+           footer: str = tr('↑/↓ move · Enter select · q cancel')) -> Optional[T]:
     """Interactive single-choice menu. Returns the chosen item, or None if cancelled.
 
     With zero options returns None; with exactly one option (or no TTY) returns it

@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :root{--bg:#F4F5F7;--surface:#FFFFFF;--text:#171A23;--muted:#687080;--subtle:#A0A7B5;--border:rgba(0,0,0,.05);--hover:#F5F7FB;--selected:#EAF2FF;--blue:#317AF5;--sky:#7BB5FF;--shadow:0 5px 25px rgba(25,40,65,.045),0 1px 4px rgba(25,40,65,.025);--terminal:#1E1E2E;}
+  [data-theme="dark"]{--bg:#141519;--surface:#1D1F26;--text:#E9ECF3;--muted:#A2A9B9;--subtle:#717B8D;--border:rgba(255,255,255,.07);--hover:#282B36;--selected:#22344F;--blue:#74A7FF;--sky:#83B7FF;--shadow:0 8px 30px rgba(0,0,0,.18);--terminal:#1E1E2E;}
+  *{box-sizing:border-box}
+  body{@apply font-sans antialiased; background:var(--bg);color:var(--text); min-height:100vh; margin:0}
+  button,summary{cursor:pointer}
+  button:disabled{opacity:.38;cursor:not-allowed}
+  [hidden]{display:none!important}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+}
+@layer components {
+  .surface{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);@apply rounded-2xl}
+  .muted{color:var(--muted)}
+  .subtle{color:var(--subtle)}
+  .btn{@apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition; color:var(--text)}
+  .btn:hover:not(:disabled){background:var(--hover)}
+  .btn-primary{@apply btn text-white; background:#2563eb;box-shadow:0 2px 7px #2563eb25}
+  .btn-primary:hover:not(:disabled){background:#1d4ed8}
+  .icon-btn{@apply btn p-2.5;min-width:36px;min-height:36px}
+  .icon{width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .icon svg{width:100%;height:100%;stroke-width:1.65}
+  .metric{@apply surface relative flex flex-col min-w-0 p-4 lg:p-5;min-height:144px}
+  .metric-number{@apply font-semibold tracking-tight text-3xl xl:text-[34px] leading-tight; font-variant-numeric:tabular-nums}
+  .spark{height:42px;width:100%; margin-top:8px;overflow:visible}
+  .metric .metric-note{@apply truncate text-xs; color:var(--muted);font-variant-numeric:tabular-nums}
+  .session-row{@apply w-full flex items-center gap-3 rounded-xl text-left px-3 py-3 transition; border:1px solid transparent}
+  .session-row:hover{background:var(--hover)}
+  .session-row.selected{background:var(--selected);border-color:#3b82f619}
+  .dot{@apply relative rounded-full w-2 h-2 flex-none;background:#18a36e}
+  .dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:#18a36e33;animation:pulse-dot 2.3s ease-out infinite}
+  .dot.expired{background:#A3A9B7}.dot.expired::after{display:none}
+  .dropdown{@apply absolute right-0 z-30 rounded-xl p-1.5 min-w-44;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--border);box-shadow:0 12px 35px #0002}
+  .dropdown .btn{@apply w-full justify-start text-left}
+  .toolbar{@apply flex flex-wrap items-center gap-1 rounded-xl px-2 py-2; background:var(--hover)}
+  .terminal-wrap{background:var(--terminal);@apply rounded-2xl flex flex-col overflow-hidden;box-shadow:0 12px 32px #16223e18;min-width:0;min-height:415px}
+  .terminal-header{border-bottom:1px solid #ffffff12;@apply px-4 py-3 flex items-center justify-between gap-2}
+  .terminal-header .btn{color:#ACB6CB}.terminal-header .btn:hover:not(:disabled){background:#ffffff0c;color:#fff}
+  #term-scroll{flex:1;min-height:0;overflow:hidden;padding:15px 18px 9px}
+  #terminal{height:100%;width:100%}
+  .term-status{@apply text-[11px] tracking-wide; color:#8791A7}
+  .badge{@apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium; background:var(--hover);color:var(--muted)}
+  .empty{@apply p-6 text-center text-sm muted}
+  dialog{border:1px solid var(--border);border-radius:16px;padding:22px;max-width:min(450px,90vw);background:var(--surface);color:var(--text);box-shadow:0 24px 64px #0004}dialog::backdrop{background:#14182560}
+  details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+}
+@keyframes pulse-dot{0%{transform:scale(.65);opacity:.8}80%,100%{transform:scale(1.45);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dot::after{animation:none}}

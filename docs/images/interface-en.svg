@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="780" viewBox="0 0 1140 780">
+<defs><filter id="shadow"><feDropShadow dx="0" dy="5" stdDeviation="9" flood-opacity=".10"/></filter></defs>
+<rect x="0" y="0" width="1140" height="780" rx="0" fill="#e4eaf3" stroke="none"/>
+<rect x="12" y="12" width="1116" height="756" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<rect x="12" y="12" width="1116" height="34" rx="10" fill="#fff" stroke="#cbd5e1"/>
+<text x="28" y="34" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#15253d" text-anchor="start">ColabAPI · Cloud Compute Manager</text>
+<circle cx="1060" cy="29" r="5" fill="#94a3b8"/>
+<circle cx="1080" cy="29" r="5" fill="#94a3b8"/>
+<circle cx="1100" cy="29" r="5" fill="#ef4444"/>
+<text x="29" y="65" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">Session</text>
+<text x="91" y="65" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">Account</text>
+<text x="153" y="65" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">Tools</text>
+<text x="214" y="65" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">Language / 语言</text>
+<rect x="30" y="85" width="38" height="38" rx="10" fill="#2563eb" stroke="none"/>
+<text x="49" y="111" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="25" font-weight="700" fill="white" text-anchor="middle">C</text>
+<text x="80" y="112" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="24" font-weight="700" fill="#15253d" text-anchor="start">ColabAPI  Cloud Compute Manager</text>
+<rect x="805" y="91" width="16" height="16" rx="3" fill="white" stroke="#94a3b8"/>
+<text x="831" y="104" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#15253d" text-anchor="start">Keep alive</text>
+<text x="1106" y="104" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#52647b" text-anchor="end">Not signed in · 0 sessions</text>
+<rect x="30" y="135" width="262" height="92" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="42" y="155" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#52647b" text-anchor="start">CPU</text>
+<text x="42" y="186" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" font-weight="700" fill="#94a3b8" text-anchor="start">—</text>
+<path d="M42 213 H280" stroke="#e2e8f0"/>
+<rect x="303" y="135" width="262" height="92" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="315" y="155" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#52647b" text-anchor="start">RAM</text>
+<text x="315" y="186" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" font-weight="700" fill="#94a3b8" text-anchor="start">—</text>
+<path d="M315 213 H553" stroke="#e2e8f0"/>
+<rect x="576" y="135" width="262" height="92" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="588" y="155" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#52647b" text-anchor="start">GPU</text>
+<text x="588" y="186" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" font-weight="700" fill="#94a3b8" text-anchor="start">—</text>
+<path d="M588 213 H826" stroke="#e2e8f0"/>
+<rect x="849" y="135" width="262" height="92" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="861" y="155" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#52647b" text-anchor="start">VRAM</text>
+<text x="861" y="186" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="26" font-weight="700" fill="#94a3b8" text-anchor="start">—</text>
+<path d="M861 213 H1099" stroke="#e2e8f0"/>
+<text x="31" y="247" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#52647b" text-anchor="start">Not signed in. Use Sign in (Ctrl+L) — Google&#x27;s own browser flow.</text>
+<text x="31" y="280" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="16" font-weight="700" fill="#15253d" text-anchor="start">Sessions</text>
+<rect x="277" y="259" width="80" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="317" y="278" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#15253d" text-anchor="middle">Refresh</text>
+<rect x="30" y="296" width="328" height="326" rx="6" fill="white" stroke="#cbd5e1"/>
+<rect x="31" y="297" width="326" height="29" rx="4" fill="#e2e8f0" stroke="none"/>
+<text x="43" y="316" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#15253d" text-anchor="start">Name</text>
+<text x="170" y="316" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#15253d" text-anchor="start">Runtime</text>
+<text x="251" y="316" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="700" fill="#15253d" text-anchor="start">Time left</text>
+<rect x="30" y="630" width="160" height="28" rx="5" fill="#2563eb" stroke="#cbd5e1"/>
+<text x="110" y="648" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">New runtime</text>
+<rect x="196" y="630" width="160" height="28" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="276" y="648" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">Open shell</text>
+<rect x="30" y="661" width="160" height="28" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="110" y="679" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">Release runtime</text>
+<rect x="196" y="661" width="160" height="28" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="276" y="679" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">Resource monitor</text>
+<rect x="30" y="692" width="160" height="28" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="110" y="710" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">Delete expired entry</text>
+<rect x="196" y="692" width="160" height="28" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="276" y="710" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#15253d" text-anchor="middle">Sign in to Google</text>
+<rect x="30" y="723" width="160" height="28" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="110" y="741" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="600" fill="#15253d" text-anchor="middle">Sign out</text>
+<text x="378" y="280" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="16" font-weight="700" fill="#15253d" text-anchor="start">Terminal</text>
+<rect x="903" y="259" width="85" height="29" rx="5" fill="#fff" stroke="#cbd5e1"/>
+<text x="945" y="278" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#15253d" text-anchor="middle">Clear</text>
+<rect x="995" y="259" width="112" height="29" rx="5" fill="#e2e8f0" stroke="#cbd5e1"/>
+<text x="1051" y="278" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="12" font-weight="400" fill="#94a3b8" text-anchor="middle">Disconnect</text>
+<rect x="377" y="296" width="731" height="435" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="395" y="321" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="700" fill="#0891b2" text-anchor="start">colabapi</text>
+<text x="466" y="321" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="400" fill="#15253d" text-anchor="start">— everything runs in this window.</text>
+<text x="400" y="369" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#15253d" text-anchor="start">New runtime</text>
+<text x="570" y="369" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="400" fill="#15253d" text-anchor="start">Allocate a Colab GPU</text>
+<text x="1065" y="369" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#52647b" text-anchor="end">Ctrl+N</text>
+<text x="400" y="402" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#15253d" text-anchor="start">Open shell</text>
+<text x="570" y="402" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="400" fill="#15253d" text-anchor="start">Terminal on selected session</text>
+<text x="1065" y="402" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#52647b" text-anchor="end">Ctrl+S</text>
+<text x="400" y="435" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#15253d" text-anchor="start">Release runtime</text>
+<text x="570" y="435" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="400" fill="#15253d" text-anchor="start">Release the runtime</text>
+<text x="1065" y="435" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="13" font-weight="400" fill="#52647b" text-anchor="end">Ctrl+K</text>
+<text x="395" y="480" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="400" fill="#52647b" text-anchor="start">Select a session on the left; the graphs above follow it.</text>
+<text x="1107" y="755" font-family="Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" font-size="10" font-weight="400" fill="#52647b" text-anchor="end">Interface design preview · not a live screenshot</text>
+</svg>

@@ -13,6 +13,8 @@ plus the tier's typical cap, and is clearly labeled as an estimate.
 
 from __future__ import annotations
 
+from .i18n import tr
+
 import time
 from typing import Optional
 
@@ -22,10 +24,10 @@ def human_duration(seconds: float) -> str:
     h, rem = divmod(seconds, 3600)
     m, s = divmod(rem, 60)
     if h:
-        return f"{h}h {m:02d}m"
+        return tr('{0}h {1:02d}m', h, m)
     if m:
-        return f"{m}m {s:02d}s"
-    return f"{s}s"
+        return tr('{0}m {1:02d}s', m, s)
+    return tr('{0}s', s)
 
 
 def estimated_end(started_at: Optional[float], max_lifetime_hours: float) -> Optional[float]:
@@ -43,11 +45,11 @@ def remaining(started_at: Optional[float], max_lifetime_hours: float) -> Optiona
 
 def session_line(started_at: Optional[float], max_lifetime_hours: float) -> str:
     if not started_at:
-        return "runtime not started"
+        return tr('runtime not started')
     up = time.time() - started_at
     rem = remaining(started_at, max_lifetime_hours)
     if rem is None:
-        return f"up {human_duration(up)}"
+        return tr('up {0}', human_duration(up))
     if rem <= 0:
-        return f"up {human_duration(up)}, past estimated limit (may disconnect any moment)"
-    return f"up {human_duration(up)} · ~{human_duration(rem)} left (est.)"
+        return tr('up {0}, past estimated limit (may disconnect any moment)', human_duration(up))
+    return tr('up {0} · ~{1} left (est.)', human_duration(up), human_duration(rem))

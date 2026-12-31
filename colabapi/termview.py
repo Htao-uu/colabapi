@@ -188,7 +188,7 @@ class TerminalView(tk.Frame):
                     t.insert("end", "".join(run), self._tag(style))
                     run = []
                 style = st
-                run.append(ch.data or " ")
+                run.append(ch.data)  # empty cell marks the second column of a wide CJK glyph
             if run:
                 t.insert("end", "".join(run), self._tag(style))
             if y != self.screen.lines - 1:
@@ -197,7 +197,12 @@ class TerminalView(tk.Frame):
         if not self.screen.cursor.hidden:
             cy, cx = self.screen.cursor.y, self.screen.cursor.x
             if 0 <= cy < self.screen.lines and 0 <= cx < self.screen.columns:
-                start = f"{cy + 1}.{cx}"
+                # Pyte uses display columns, Tk uses character indices.
+                # Wide CJK glyphs consume two display columns but one character.
+                offset = sum(len(buf[cy][x].data) for x in range(cx))
+                if not buf[cy][cx].data and offset:
+                    offset -= 1
+                start = f"{cy + 1}.{offset}"
                 t.tag_add("cursor", start, f"{start} +1c")
         t.configure(state="disabled")
         t.yview_moveto(yview[0] if yview[0] else 0.0)

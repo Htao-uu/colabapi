@@ -9,6 +9,8 @@ stdout.
 
 from __future__ import annotations
 
+from .i18n import tr
+
 import time
 from typing import Callable
 
@@ -195,7 +197,7 @@ def read_stats(run_remote: RunRemote) -> dict:
     """
     out = run_remote(_STATS_SNIPPET)
     if "CPU " not in out:
-        first = out.strip().splitlines()[0].strip() if out.strip() else "no response"
+        first = out.strip().splitlines()[0].strip() if out.strip() else tr('no response')
         raise RuntimeUnreachable(first[:120])
     cpu, mem_used, mem_total = _parse_cpu_mem(out)
     return {"cpu": cpu, "mem_used": mem_used, "mem_total": mem_total,
@@ -225,15 +227,15 @@ def build_panel(run_remote: RunRemote, session_line: str = "") -> Panel:
             )
         )
     if not gpus:
-        rows.append(Text("  No GPU on this runtime (CPU-only).", style="dim"))
+        rows.append(Text(tr('  No GPU on this runtime (CPU-only).'), style="dim"))
 
-    title = "colabapi runtime monitor"
-    subtitle = session_line or "Ctrl+C to exit monitor"
+    title = tr('colabapi runtime monitor')
+    subtitle = session_line or tr('Ctrl+C to exit monitor')
     return Panel(Group(*rows), title=title, subtitle=subtitle, border_style="cyan")
 
 
 def _message_panel(message: str, session_line: str, style: str = "dim") -> Panel:
-    return Panel(Text(message, style=style), title="colabapi runtime monitor",
+    return Panel(Text(message, style=style), title=tr('colabapi runtime monitor'),
                  subtitle=session_line or None, border_style="cyan")
 
 
@@ -252,7 +254,7 @@ def live_monitor(run_remote: RunRemote, session_line_fn: Callable[[], str], inte
     """
     failures = 0
     with Live(refresh_per_second=4, screen=False) as live:
-        live.update(_message_panel("connecting to the runtime…", session_line_fn()))
+        live.update(_message_panel(tr('connecting to the runtime…'), session_line_fn()))
         try:
             while True:
                 try:
@@ -263,13 +265,11 @@ def live_monitor(run_remote: RunRemote, session_line_fn: Callable[[], str], inte
                 except Exception as exc:  # noqa: BLE001 -- an unreachable VM is news, not a crash
                     failures += 1
                     if failures >= 3:
-                        msg = ("This session is not answering and looks expired.\n"
-                               "Remove it with:  colabapi stop\n"
-                               f"(last error: {exc})")
+                        msg = (tr('This session is not answering and looks expired.\nRemove it with:  colabapi stop\n(last error: {0})', exc))
                         live.update(_message_panel(msg, session_line_fn(), style="yellow"))
                     else:
                         live.update(_message_panel(
-                            f"runtime not answering (retrying): {exc}", session_line_fn()))
+                            tr('runtime not answering (retrying): {0}', exc), session_line_fn()))
                 time.sleep(interval)
         except KeyboardInterrupt:
             pass

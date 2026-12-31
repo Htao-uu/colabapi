@@ -1,0 +1,1 @@
+module.exports = { content: ["../colabapi/web/index.html", "../colabapi/web/app.js"], darkMode: ["class", '[data-theme="dark"]'], theme: {extend:{fontFamily:{sans:['Inter','system-ui','Noto Sans CJK SC','sans-serif'],mono:['JetBrains Mono','SFMono-Regular','Consolas','monospace']}}}, plugins: [] }
